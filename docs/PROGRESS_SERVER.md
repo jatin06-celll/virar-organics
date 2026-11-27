@@ -1,0 +1,37 @@
+# Virar Organics — Server Progress Log
+
+## DONE SO FAR
+- **PART B1 – Server skeleton**:
+  - Initialized `/server` with Node 20 ES modules (`"type": "module"`), `package.json`, `.env.example`, and `.gitignore`.
+  - Added `src/config/env.js` to load `dotenv` and validate all required environment variables with `zod` at startup.
+  - Added `src/utils/AppError.js` for structured operational errors matching `docs/API_CONTRACT.md`.
+  - Added `src/middleware/asyncHandler.js`, `src/middleware/notFound.js`, `src/middleware/errorHandler.js`, `src/middleware/validate.js`, and `src/middleware/rateLimiters.js` (`generalLimiter` 300/15m and `strictLimiter` 10/15m).
+  - Created `src/routes/index.js` with `GET /api/health` -> `{ status: 'ok' }`.
+  - Created `src/app.js` (trust proxy, helmet, CORS, morgan, webhook raw-body mount point before `express.json({ limit: '100kb' })`, rate limiter, routes, 404, error handler) and `src/server.js` (listens on `env.PORT` with graceful `SIGTERM`/`SIGINT` shutdown).
+
+## CURRENT STATE
+- `/server` skeleton is in place and ready for database schema (Prisma) and feature modules in subsequent parts.
+- Only `GET /api/health` is mounted; auth, catalog, orders, payments, admin, CRM, and webhooks are not yet implemented.
+
+## LOCKED - DO NOT CHANGE
+- Stack: PERN + PostgreSQL on Supabase (plain DB only, no Supabase Auth/SDK) + Prisma.
+- Single source of truth: `docs/API_CONTRACT.md` (no invented endpoints, fields, or enum values).
+- Money: always integer paise; `'today'` and `'this month'` mean IST.
+- Roles: `CUSTOMER`, `ADMIN`, `SALES` (enforced on server; no token -> 401, wrong role -> 403, someone else's order -> 404).
+- Order transitions: `PENDING -> PAID` (COD only) / `CANCELLED`, `PAID -> SHIPPED` / `CANCELLED`, `SHIPPED -> DELIVERED` / `CANCELLED`.
+- Stock changes: only by one atomic conditional update inside a transaction (`stock >= qty`).
+- Webhook: marks orders paid through one idempotent function; mounted before `express.json()` for raw body signature verification.
+- Design tokens (frontend reference): green primary, amber accent, warm off-white, Inter font.
+
+## ASSUMPTIONS
+- `server/.env` was created locally from `.env.example` with placeholder values so the server can boot and pass `/api/health` tests before Supabase/Razorpay credentials are configured.
+- `CORS` allows requests with no `Origin` header (such as `curl`, health checks, and server-to-server requests) in addition to `CLIENT_URL` (and `http://localhost:5173` when `NODE_ENV !== 'production'`).
+- Malformed JSON in `express.json()` is mapped to `400 VALIDATION_ERROR` with `{ message: 'Malformed JSON in request body', code: 'VALIDATION_ERROR' }`.
+
+## KNOWN GAPS AND TODO
+- Prisma schema (`prisma/schema.prisma`), migrations, and `prisma/seed.js` (next part).
+- Auth middleware and `/api/auth/*` routes.
+- Catalog, Leads/CRM, Orders, Razorpay payments + webhook, and Admin endpoints.
+
+## BUGS FIXED
+- None yet.
