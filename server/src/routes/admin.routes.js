@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { z } from 'zod';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { validate } from '../middleware/validate.js';
@@ -126,5 +126,11 @@ router.get('/orders/:id', asyncHandler(adminController.getOrderById));
 router.patch('/orders/:id/status', validate({ body: updateOrderStatusSchema }), asyncHandler(adminController.updateOrderStatus));
 
 router.post('/users', validate({ body: createSalesUserSchema }), asyncHandler(adminController.createUser));
+
+router.post(
+  '/uploads/product-image',
+  express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '5mb' }),
+  asyncHandler(adminController.uploadProductImage)
+);
 
 export default router;

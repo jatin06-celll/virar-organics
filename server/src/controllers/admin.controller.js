@@ -1,4 +1,5 @@
 import * as adminService from '../services/admin.service.js';
+import * as storageService from '../services/storage.service.js';
 
 export async function getProducts(req, res) {
   res.json(await adminService.listAdminProducts(req.query));
@@ -56,5 +57,13 @@ export async function getDashboard(_req, res) {
 
 export async function createUser(req, res) {
   const result = await adminService.createSalesUser(req.body);
+  res.status(201).json(result);
+}
+
+export async function uploadProductImage(req, res) {
+  const result = await storageService.uploadProductImage({
+    buffer: req.body,
+    contentType: req.headers['content-type'],
+  });
   res.status(201).json(result);
 }

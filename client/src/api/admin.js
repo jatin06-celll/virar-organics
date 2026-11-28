@@ -69,3 +69,10 @@ export async function createSalesUserApi(payload) {
   const { data } = await apiClient.post('/admin/users', payload);
   return data;
 }
+
+export async function uploadProductImageApi(file) {
+  const { data } = await apiClient.post('/admin/uploads/product-image', file, {
+    headers: { 'Content-Type': file.type },
+  });
+  return data;
+}

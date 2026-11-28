@@ -1,10 +1,16 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { Upload } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { uploadProductImageApi } from '../../api/admin.js';
 import { Button, FormField, Input, Modal, Select, Textarea } from '../ui/index.js';
 import { ProductImage } from '../ProductImage.jsx';
 import { rupeesToPaise } from '../../utils/validators.js';
+
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 function isValidHttpUrl(val) {
   if (!val) return true;
@@ -61,12 +67,15 @@ export function ProductFormModal({
   isPending = false,
 }) {
   const isEdit = Boolean(product);
+  const fileInputRef = useRef(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   const {
     register,
     handleSubmit,
     watch,
     reset,
+    setValue,
     setError,
     formState: { errors },
   } = useForm({
@@ -107,6 +116,34 @@ export function ProductFormModal({
   }, [open, product, categories, reset]);
 
   const watchedImageUrl = watch('imageUrl')?.trim() || '';
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      toast.error('Please select a JPEG, PNG, or WebP image');
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      toast.error('Image must be 5 MB or smaller');
+      return;
+    }
+
+    setUploadingImage(true);
+    try {
+      const data = await uploadProductImageApi(file);
+      if (data?.imageUrl) {
+        setValue('imageUrl', data.imageUrl, { shouldValidate: true, shouldDirty: true });
+        toast.success('Photo uploaded');
+      }
+    } catch (err) {
+      toast.error(err?.message || 'Failed to upload photo');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
 
   const handleFormSubmit = async (values) => {
     const payload = {
@@ -212,18 +249,38 @@ export function ProductFormModal({
           label="Image URL"
           htmlFor="prod-image"
           error={errors.imageUrl?.message}
-          hint="Optional http(s) image link"
+          hint="Upload a JPEG/PNG/WebP photo (max 5 MB) or paste an image URL"
         >
           <div className="flex items-start gap-3">
-            <div className="flex-1">
+            <div className="flex-1 space-y-2">
               <Input
                 id="prod-image"
                 type="url"
                 placeholder="https://example.com/product.jpg"
                 error={errors.imageUrl?.message}
-                disabled={isPending}
+                disabled={isPending || uploadingImage}
                 {...register('imageUrl')}
               />
+              <div className="flex items-center gap-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleFileChange}
+                  className="hidden"
+                  aria-label="Upload product photo from device"
+                />
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  loading={uploadingImage}
+                  disabled={isPending}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  Upload from device
+                </Button>
+              </div>
             </div>
             <ProductImage
               key={watchedImageUrl || 'empty'}
