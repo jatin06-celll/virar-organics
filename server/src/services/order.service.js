@@ -196,56 +196,58 @@ export async function createOrder(userId, input, idempotencyKey = null) {
   }
 }
 
+export async function cancelOrderWithTx(tx, orderId, { reason: _reason } = {}) {
+  const updated = await tx.order.updateMany({
+    where: {
+      id: orderId,
+      stockReturned: false,
+      status: { in: ['PENDING', 'PAID', 'SHIPPED'] },
+    },
+    data: {
+      status: 'CANCELLED',
+      stockReturned: true,
+      cancelledAt: new Date(),
+    },
+  });
+
+  if (updated.count === 1) {
+    // Mark refundRequired if the order had already been paid online.
+    await tx.order.updateMany({
+      where: {
+        id: orderId,
+        paymentMethod: 'ONLINE',
+        paidAt: { not: null },
+      },
+      data: { refundRequired: true },
+    });
+
+    const items = await tx.orderItem.findMany({
+      where: { orderId },
+      orderBy: { productId: 'asc' },
+      select: { productId: true, qty: true },
+    });
+
+    for (const item of items) {
+      await tx.product.update({
+        where: { id: item.productId },
+        data: { stock: { increment: item.qty } },
+      });
+    }
+  }
+
+  return tx.order.findUnique({
+    where: { id: orderId },
+    include: { items: true },
+  });
+}
+
 /**
  * Shared cancellation function used by customer cancel, admin cancel, and the expiry job.
  * Atomically transitions to CANCELLED and returns stock exactly once (guarded by stockReturned=false).
  */
-export async function cancelOrder(orderId, { reason: _reason } = {}) {
+export async function cancelOrder(orderId, { reason } = {}) {
   const order = await prisma.$transaction(
-    async (tx) => {
-      const updated = await tx.order.updateMany({
-        where: {
-          id: orderId,
-          stockReturned: false,
-          status: { in: ['PENDING', 'PAID', 'SHIPPED'] },
-        },
-        data: {
-          status: 'CANCELLED',
-          stockReturned: true,
-          cancelledAt: new Date(),
-        },
-      });
-
-      if (updated.count === 1) {
-        // Mark refundRequired if the order had already been paid online.
-        await tx.order.updateMany({
-          where: {
-            id: orderId,
-            paymentMethod: 'ONLINE',
-            paidAt: { not: null },
-          },
-          data: { refundRequired: true },
-        });
-
-        const items = await tx.orderItem.findMany({
-          where: { orderId },
-          orderBy: { productId: 'asc' },
-          select: { productId: true, qty: true },
-        });
-
-        for (const item of items) {
-          await tx.product.update({
-            where: { id: item.productId },
-            data: { stock: { increment: item.qty } },
-          });
-        }
-      }
-
-      return tx.order.findUnique({
-        where: { id: orderId },
-        include: { items: true },
-      });
-    },
+    (tx) => cancelOrderWithTx(tx, orderId, { reason }),
     { timeout: 15000 }
   );
 

@@ -1,13 +1,17 @@
 import { env } from './config/env.js';
 import app from './app.js';
+import { startExpiryJob } from './jobs/expireOrders.js';
 
 const server = app.listen(env.PORT, () => {
   console.log(`Server listening on port ${env.PORT} (${env.NODE_ENV})`);
 });
 
+const expiryTimer = startExpiryJob();
+
 // Graceful shutdown on SIGTERM (e.g. Render deploy/restart) and SIGINT (local Ctrl+C)
 function shutdown(signal) {
   console.log(`${signal} received. Closing HTTP server gracefully...`);
+  clearInterval(expiryTimer);
   server.close((err) => {
     if (err) {
       console.error('Error while closing server:', err);

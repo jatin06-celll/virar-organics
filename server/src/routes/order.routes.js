@@ -64,6 +64,7 @@ router.use(requireAuth, requireRole('CUSTOMER'));
 router.post('/', validate({ body: createOrderSchema }), asyncHandler(orderController.createOrder));
 router.get('/my', validate({ query: listOrdersQuerySchema }), asyncHandler(orderController.getMyOrders));
 router.get('/:id', asyncHandler(orderController.getMyOrderById));
+router.post('/:id/pay', asyncHandler(orderController.payOrder));
 router.post('/:id/cancel', asyncHandler(orderController.cancelMyOrder));
 
 export default router;

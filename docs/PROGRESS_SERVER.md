@@ -29,10 +29,16 @@
   - Implemented `createOrder` with duplicate-item merging, `productId`-sorted lock ordering, atomic conditional stock decrements (`isActive: true, stock: { gte: qty }`), full transaction rollback + `409 OUT_OF_STOCK` with post-rollback available counts, DB-authoritative pricing, and `(userId, idempotencyKey)` deduplication (including `P2002` race handling -> `200`).
   - Implemented shared `cancelOrder(orderId, { reason })` guarded by `stockReturned: false` so stock is returned at most once, setting `refundRequired: true` if a paid `ONLINE` order is cancelled.
   - Added `tests/b5.test.js` (12 passing tests covering happy path, rollback, idempotency races, 10/20 parallel concurrency & deadlock safety, RBAC/ownership, and double-cancel).
+- **PART B6 – Stripe Checkout and webhook idempotency**:
+  - Created `src/config/stripe.js`, `src/services/payment.service.js` (`createCheckoutSessionForOrder`, `retryOrderPayment`, idempotent `markOrderPaid` with amount-mismatch & late-payment re-reserve via savepoint), and `src/controllers/webhook.controller.js` (`POST /api/webhooks/stripe`).
+  - Mounted `POST /api/webhooks/stripe` in `src/app.js` BEFORE `express.json()` using `express.raw({ type: 'application/json' })` and wrapped `ProcessedWebhookEvent.create` + `markOrderPaid`/`cancelOrderWithTx` in a single `prisma.$transaction`.
+  - Updated `POST /api/orders` (`ONLINE` creates Checkout Session after commit, or cancels + `502` on Stripe failure) and added `POST /api/orders/:id/pay` (409 `ORDER_EXPIRED` when past `expiresAt`).
+  - Created `src/jobs/expireOrders.js` (runs every 60s from `src/server.js`, last-chance `sessions.retrieve` check before cancelling) and `scripts/simulate-webhook.js`.
+  - Added `tests/b6.test.js` (13 passing tests with Stripe mocked).
 
 ## CURRENT STATE
-- B1 through B5 are implemented and passing (`npm test` runs `b1` through `b5`).
-- Stripe Checkout session creation (`POST /orders/:id/pay`), Stripe webhook (`POST /webhooks/stripe`), expiry job, Admin endpoints, and CRM lead management endpoints remain.
+- B1 through B6 are implemented and passing (`npm test` runs `b1` through `b6`).
+- Admin endpoints (B7/B8), CRM lead management endpoints (B9), and seed script remain.
 
 ## LOCKED - DO NOT CHANGE
 - Stack: PERN + PostgreSQL on Supabase (plain DB only, no Supabase Auth/SDK) + Prisma.

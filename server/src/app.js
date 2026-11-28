@@ -6,6 +6,8 @@ import { env } from './config/env.js';
 import { generalLimiter } from './middleware/rateLimiters.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { asyncHandler } from './middleware/asyncHandler.js';
+import { handleStripeWebhook } from './controllers/webhook.controller.js';
 import apiRouter from './routes/index.js';
 
 const app = express();
@@ -41,6 +43,11 @@ app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 // Stripe signature verification requires the raw unparsed request body
 // (express.raw({ type: 'application/json' })), which express.json() would consume.
 // ============================================================================
+app.post(
+  '/api/webhooks/stripe',
+  express.raw({ type: 'application/json' }),
+  asyncHandler(handleStripeWebhook)
+);
 
 app.use(express.json({ limit: '100kb' }));
 
