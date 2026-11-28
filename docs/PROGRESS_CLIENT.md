@@ -14,10 +14,17 @@
   - Created `src/pages/LoginPage.jsx` and `src/pages/RegisterPage.jsx` (`react-hook-form` + `zod`, password visibility toggle, double-submit prevention, role-based redirect) and placeholder `/admin` & `/admin/leads` pages.
   - Updated `StoreLayout` and `AdminLayout` to react to auth state and role.
   - Added `src/tests/f1.test.jsx` (5 passing Vitest tests) and `tests/contract.smoke.mjs` (live backend smoke check).
+- **PART F2 – Product catalogue**:
+  - Created `src/context/CartContext.jsx` (in-memory stub for F2) and `src/hooks/useCart.js`.
+  - Created `src/components/ProductImage.jsx` (square `object-cover` with broken-image fallback) and `src/components/ProductCard.jsx` (2-line clamp, `formatPaise`, `'Out of stock'` red / `'Only N left'` amber badges, quick Add to cart).
+  - Implemented `src/pages/HomePage.jsx` (compact hero, 400ms debounced search synced with URL `?search=&category=&page=`, category chips, React Query `keepPreviousData`, skeleton grid, error `'Try again'`, empty `'No products found'` + `'Clear filters'`, auto-reset when `page > totalPages`, responsive 2/3/4 column grid).
+  - Implemented `src/pages/ProductDetailPage.jsx` (breadcrumb, large image, category link, `QuantityStepper` capped at `1..stock`, Add to cart + toast, `404` view).
+  - Wired `/products/:id` in `App.jsx` and synced navbar search + cart badge in `StoreLayout.jsx`.
+  - Added `src/tests/f2.test.jsx` (4 passing Vitest tests) and extended `tests/contract.smoke.mjs`.
 
 ## CURRENT STATE
-- Auth, API layer, route guards, Login/Register pages, and role-aware navigation are in place and tested (`npm run build`, `npm run lint`, `npm test`, and `contract.smoke.mjs`).
-- Public Storefront, Product Detail, Bulk Enquiry, Cart, Checkout, My Orders, Admin, and CRM pages remain (F2–F7).
+- F0, F1, and F2 are complete and passing (`npm run build`, `npm run lint`, `npm test`, and `contract.smoke.mjs`).
+- Bulk Enquiry (F3), full Cart & Checkout (F4), My Orders (F5), Admin & CRM panels (F6–F7) remain.
 
 ## LOCKED - DO NOT CHANGE
 - API shapes in `docs/API_ACTUAL.md` (wins over `docs/API_CONTRACT.md` if they differ).

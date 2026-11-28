@@ -49,13 +49,35 @@ async function main() {
   const catData = await catRes.json();
   assert.ok(Array.isArray(catData.items));
 
-  const prodRes = await fetch(`${API_URL}/products`);
+  const prodRes = await fetch(`${API_URL}/products?page=1&pageSize=12`);
   assert.equal(prodRes.status, 200);
   const prodData = await prodRes.json();
   assert.ok(Array.isArray(prodData.items));
+  assert.equal(typeof prodData.page, 'number');
+  assert.equal(typeof prodData.pageSize, 'number');
   assert.equal(typeof prodData.total, 'number');
 
-  console.log('contract.smoke.mjs: ALL F1 CONTRACT CHECKS PASSED');
+  if (prodData.items.length > 0) {
+    const p = prodData.items[0];
+    assert.equal(typeof p.id, 'string');
+    assert.equal(typeof p.name, 'string');
+    assert.equal(typeof p.pricePaise, 'number');
+    assert.equal(typeof p.stock, 'number');
+    assert.equal(typeof p.inStock, 'boolean');
+    assert.equal(typeof p.category?.id, 'string');
+    assert.equal(typeof p.category?.name, 'string');
+
+    const detailRes = await fetch(`${API_URL}/products/${p.id}`);
+    assert.equal(detailRes.status, 200);
+    const detailData = await detailRes.json();
+    assert.equal(detailData.product.id, p.id);
+    assert.equal(typeof detailData.product.description, 'string');
+  }
+
+  const missingProdRes = await fetch(`${API_URL}/products/00000000-0000-4000-8000-999999999999`);
+  assert.equal(missingProdRes.status, 404);
+
+  console.log('contract.smoke.mjs: ALL F1+F2 CONTRACT CHECKS PASSED');
 }
 
 main().catch((err) => {

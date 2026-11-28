@@ -1,16 +1,33 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-router-dom';
 import { Menu, Search, ShoppingBag, User } from 'lucide-react';
 import { Drawer } from '../components/ui/Drawer.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { useAuth } from '../hooks/useAuth.js';
+import { useCart } from '../hooks/useCart.js';
+import { useDebounce } from '../hooks/useDebounce.js';
 import { cn } from '../utils/cn.js';
 
-export function StoreLayout({ cartCount = 0 }) {
+export function StoreLayout() {
   const { user, logout } = useAuth();
+  const { cartCount } = useCart();
+  const [searchParams] = useSearchParams();
+  const urlSearch = searchParams.get('search') || '';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchText, setSearchText] = useState('');
+  const [searchText, setSearchText] = useState(urlSearch);
+  const debouncedNavSearch = useDebounce(searchText.trim().slice(0, 100), 400);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setSearchText(urlSearch);
+  }, [urlSearch]);
+
+  useEffect(() => {
+    if (debouncedNavSearch === urlSearch) return;
+    if (debouncedNavSearch) {
+      navigate(`/?search=${encodeURIComponent(debouncedNavSearch)}`, { replace: true });
+    }
+  }, [debouncedNavSearch, urlSearch, navigate]);
 
   function handleSearchSubmit(e) {
     e.preventDefault();

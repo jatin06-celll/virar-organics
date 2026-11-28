@@ -3,10 +3,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { CartProvider } from './context/CartContext.jsx';
 import { ProtectedRoute } from './components/ProtectedRoute.jsx';
 import { StoreLayout } from './layouts/StoreLayout.jsx';
 import { AdminLayout } from './layouts/AdminLayout.jsx';
 import { HomePage } from './pages/HomePage.jsx';
+import { ProductDetailPage } from './pages/ProductDetailPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
@@ -29,41 +31,44 @@ export function App() {
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <AuthProvider>
-            <Routes>
-              <Route element={<StoreLayout />}>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                {import.meta.env.DEV && <Route path="/_styleguide" element={<StyleguidePage />} />}
-                <Route path="*" element={<NotFoundPage />} />
-              </Route>
+            <CartProvider>
+              <Routes>
+                <Route element={<StoreLayout />}>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/products/:id" element={<ProductDetailPage />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
+                  {import.meta.env.DEV && <Route path="/_styleguide" element={<StyleguidePage />} />}
+                  <Route path="*" element={<NotFoundPage />} />
+                </Route>
 
-              <Route
-                path="/admin"
-                element={
-                  <ProtectedRoute roles={['ADMIN', 'SALES']}>
-                    <AdminLayout />
-                  </ProtectedRoute>
-                }
-              >
                 <Route
-                  index
-                  element={
-                    <ProtectedRoute roles={['ADMIN']}>
-                      <AdminDashboardPage />
-                    </ProtectedRoute>
-                  }
-                />
-                <Route
-                  path="leads"
+                  path="/admin"
                   element={
                     <ProtectedRoute roles={['ADMIN', 'SALES']}>
-                      <AdminLeadsPage />
+                      <AdminLayout />
                     </ProtectedRoute>
                   }
-                />
-              </Route>
-            </Routes>
+                >
+                  <Route
+                    index
+                    element={
+                      <ProtectedRoute roles={['ADMIN']}>
+                        <AdminDashboardPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="leads"
+                    element={
+                      <ProtectedRoute roles={['ADMIN', 'SALES']}>
+                        <AdminLeadsPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                </Route>
+              </Routes>
+            </CartProvider>
           </AuthProvider>
         </BrowserRouter>
         <Toaster
