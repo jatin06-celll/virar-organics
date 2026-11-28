@@ -1,4 +1,5 @@
 import { env } from './config/env.js';
+import { prisma } from './config/prisma.js';
 import app from './app.js';
 import { startExpiryJob } from './jobs/expireOrders.js';
 
@@ -12,13 +13,22 @@ const expiryTimer = startExpiryJob();
 function shutdown(signal) {
   console.log(`${signal} received. Closing HTTP server gracefully...`);
   clearInterval(expiryTimer);
-  server.close((err) => {
+
+  server.close(async (err) => {
     if (err) {
-      console.error('Error while closing server:', err);
+      console.error('Error while closing HTTP server:', err);
+      await prisma.$disconnect().catch(() => {});
       process.exit(1);
     }
-    console.log('HTTP server closed.');
-    process.exit(0);
+
+    try {
+      await prisma.$disconnect();
+      console.log('HTTP server and database connections closed.');
+      process.exit(0);
+    } catch (disconnectErr) {
+      console.error('Error while disconnecting Prisma:', disconnectErr);
+      process.exit(1);
+    }
   });
 
   // Force exit if keep-alive connections do not close within 10 seconds

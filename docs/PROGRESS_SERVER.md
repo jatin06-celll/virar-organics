@@ -8,7 +8,7 @@
   - Added `src/middleware/asyncHandler.js`, `src/middleware/notFound.js`, `src/middleware/errorHandler.js`, `src/middleware/validate.js`, and `src/middleware/rateLimiters.js` (`generalLimiter` 300/15m and `strictLimiter` 10/15m).
   - Created `src/routes/index.js` with `GET /api/health` -> `{ status: 'ok' }`.
   - Created `src/app.js` (trust proxy, helmet, CORS, morgan, Stripe webhook raw-body mount point before `express.json({ limit: '100kb' })`, rate limiter, routes, 404, error handler) and `src/server.js` (listens on `env.PORT` with graceful `SIGTERM`/`SIGINT` shutdown).
-  - Added `npm test` (`node --test tests/`) and `tests/b1.test.js` covering all 13 B1 verification checks.
+  - Added `npm test` (`node --test --test-concurrency=1 tests/`) and `tests/b1.test.js` covering all 13 B1 verification checks.
 - **PART B2 – Database schema (Prisma + Supabase PostgreSQL)**:
   - Created `prisma/schema.prisma` with `User`, `Category`, `Product`, `Order`, `OrderItem`, `Lead`, `LeadNote`, `ProcessedWebhookEvent`, and contract enums (`Role`, `OrderStatus`, `PaymentMethod`, `LeadStatus`).
   - Generated `prisma/migrations/20261128082618_init/migration.sql`, added DB-level `CHECK` constraints (`Product.stock >= 0`, `Product.pricePaise > 0`, `OrderItem.qty > 0`, `Lead.quantity > 0`, `Order.totalPaise >= 0`) and `ENABLE ROW LEVEL SECURITY` on all 8 tables, and applied it to Supabase.
@@ -34,24 +34,29 @@
   - Mounted `POST /api/webhooks/stripe` in `src/app.js` BEFORE `express.json()` using `express.raw({ type: 'application/json' })` and wrapped `ProcessedWebhookEvent.create` + `markOrderPaid`/`cancelOrderWithTx` in a single `prisma.$transaction`.
   - Updated `POST /api/orders` (`ONLINE` creates Checkout Session after commit, or cancels + `502` on Stripe failure) and added `POST /api/orders/:id/pay` (409 `ORDER_EXPIRED` when past `expiresAt`).
   - Created `src/jobs/expireOrders.js` (runs every 60s from `src/server.js`, last-chance `sessions.retrieve` check before cancelling) and `scripts/simulate-webhook.js`.
-  - Added `tests/b6.test.js` (13 passing tests with Stripe mocked).
+  - Added `tests/b6.test.js` (11 test blocks covering all 13 B6 scenarios with Stripe mocked).
 - **PART B7 – Admin APIs (products, categories, orders, dashboard)**:
   - Created `src/utils/istDate.js` (`istDayRange`, `istMonthRange`, `todayIstDateString` using fixed UTC+05:30).
   - Created `src/services/admin.service.js`, `src/controllers/admin.controller.js`, and `src/routes/admin.routes.js` guarded by `requireAuth` + `requireRole('ADMIN')`.
   - Implemented admin product CRUD (with `.strict()` rejecting `stock` on `PATCH`, soft delete, and atomic parameterised `$executeRaw` stock delta), case-insensitive category CRUD (with product-in-use `409` delete guard), admin order list/detail/status transitions (COD-only `PENDING -> PAID`, optimistic concurrency `409 CONFLICT`, shared `cancelOrder`), IST dashboard (`ordersToday`, `revenueThisMonthPaise`, `newLeads`), and `POST /api/admin/users` (fixed `SALES` role).
-  - Added `tests/b7.test.js` (9 test blocks covering all B7 & `istDate` scenarios).
+  - Added `tests/b7.test.js` (7 test blocks covering all B7 & `istDate` scenarios).
 - **PART B8 – Mini CRM for leads**:
   - Extended `src/services/leads.service.js`, `src/controllers/leads.controller.js`, and `src/routes/leads.routes.js` with `GET /api/leads`, `GET /api/leads/today`, `GET /api/leads/:id`, `PATCH /api/leads/:id`, and `POST /api/leads/:id/notes` guarded by `requireAuth` + `requireRole('ADMIN', 'SALES')`.
   - Implemented IST `today`/`overdue` grouping via `todayIstDateString()` (excluding `CONVERTED` and `LOST`), real calendar-date & non-past validation on `followUpDate`, and transactional system notes on status/follow-up changes.
-  - Added `tests/b8.test.js` (9 test blocks covering RBAC, IST midnight boundary, validation, transactional notes, 404s, and SALES isolation).
+  - Added `tests/b8.test.js` (8 test blocks covering RBAC, IST midnight boundary, validation, transactional notes, 404s, and SALES isolation).
 - **PART B9 – Seed data and automated proof scripts**:
-  - Created idempotent `prisma/seed.js` (`npm run db:seed`) with production `--force` guard, 3 demo accounts (`ADMIN`, `SALES`, `CUSTOMER`), 4 categories, 14 realistic organic products (including `stock: 1`, `stock: 0`, and `isActive: false`), 4 orders (`COD PENDING`, `ONLINE PAID`, `COD SHIPPED`, `ONLINE CANCELLED`), and 7 leads (2 due today IST, 1 overdue, 1 future) with notes.
+  - Created idempotent `prisma/seed.js` (`npm run db:seed`) with production `--force` guard, 3 demo accounts (`ADMIN`, `SALES`, `CUSTOMER`), 4 categories, 14 realistic organic products (including `stock: 1`, `stock: 0`, and `isActive: false`), 4 orders (`COD PENDING`, `ONLINE PAID`, `COD SHIPPED`, `ONLINE CANCELLED`), and 7 leads (2 due today IST, 1 overdue, 1 future) + notes.
   - Created `scripts/concurrency-test.js` (`npm run test:concurrency`) and `scripts/role-matrix-test.js` (`npm run test:roles`).
-  - Added `tests/b9.test.js` (4 test blocks covering seed idempotency, `--force` guard, spec counts, login, and both proof scripts).
+  - Added `tests/b9.test.js` (4 test blocks covering seed guard, idempotency, spec counts, login, and both proof scripts).
+- **PART B10 – Production readiness and server README**:
+  - Updated `src/server.js` graceful `SIGTERM`/`SIGINT` shutdown to disconnect Prisma (`await prisma.$disconnect()`) after closing the HTTP server.
+  - Updated `package.json` `start` script to `prisma migrate deploy && node src/server.js`.
+  - Created `server/README.md` documenting tech stack, local setup, Render settings (`Root Directory: server`, `Build Command: npm install && npx prisma generate`, `Start Command: npm start`), env table, DB tables, access matrix, plain-English interview explanations for Problem 1 and Problem 2, and assumptions.
+  - Added `tests/b10.test.js` (4 test blocks verifying production `/api/_test/*` 404, strict `CLIENT_URL` CORS, hidden stack traces, zero leaked secrets in logs, `SIGTERM` shutdown, `start` script, and `server/README.md` sections).
 
 ## CURRENT STATE
-- B1 through B9 are implemented and passing (`npm test` runs `b1` through `b9`).
-- Ready for final integration / deployment readiness check (B10).
+- All 10 backend parts (**B1 through B10**) are complete, documented, and passing (`npm test`, `npm run test:concurrency`, `npm run test:roles`).
+- Ready for Render deployment and frontend integration.
 
 ## LOCKED - DO NOT CHANGE
 - Stack: PERN + PostgreSQL on Supabase (plain DB only, no Supabase Auth/SDK) + Prisma.
@@ -69,9 +74,7 @@
 - Malformed JSON in `express.json()` is mapped to `400 VALIDATION_ERROR` with `{ message: 'Malformed JSON in request body', code: 'VALIDATION_ERROR' }`.
 
 ## KNOWN GAPS AND TODO
-- Prisma schema (`prisma/schema.prisma`), migrations, and `prisma/seed.js` (next part).
-- Auth middleware and `/api/auth/*` routes.
-- Catalog, Leads/CRM, Orders, Stripe Checkout + webhook, and Admin endpoints.
+- Frontend (`/client`) integration and Render/Vercel deployment.
 
 ## BUGS FIXED
 - `src/middleware/errorHandler.js`: Added `413` JSON handling for `entity.too.large` payloads (>100kb), which previously fell through to `500 INTERNAL_ERROR`.
