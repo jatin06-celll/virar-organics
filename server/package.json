@@ -8,6 +8,8 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "test": "node --test --test-concurrency=1 tests/",
+    "test:concurrency": "node scripts/concurrency-test.js",
+    "test:roles": "node scripts/role-matrix-test.js",
     "db:migrate": "prisma migrate dev",
     "db:seed": "node prisma/seed.js"
   },

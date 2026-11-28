@@ -44,10 +44,14 @@
   - Extended `src/services/leads.service.js`, `src/controllers/leads.controller.js`, and `src/routes/leads.routes.js` with `GET /api/leads`, `GET /api/leads/today`, `GET /api/leads/:id`, `PATCH /api/leads/:id`, and `POST /api/leads/:id/notes` guarded by `requireAuth` + `requireRole('ADMIN', 'SALES')`.
   - Implemented IST `today`/`overdue` grouping via `todayIstDateString()` (excluding `CONVERTED` and `LOST`), real calendar-date & non-past validation on `followUpDate`, and transactional system notes on status/follow-up changes.
   - Added `tests/b8.test.js` (9 test blocks covering RBAC, IST midnight boundary, validation, transactional notes, 404s, and SALES isolation).
+- **PART B9 – Seed data and automated proof scripts**:
+  - Created idempotent `prisma/seed.js` (`npm run db:seed`) with production `--force` guard, 3 demo accounts (`ADMIN`, `SALES`, `CUSTOMER`), 4 categories, 14 realistic organic products (including `stock: 1`, `stock: 0`, and `isActive: false`), 4 orders (`COD PENDING`, `ONLINE PAID`, `COD SHIPPED`, `ONLINE CANCELLED`), and 7 leads (2 due today IST, 1 overdue, 1 future) with notes.
+  - Created `scripts/concurrency-test.js` (`npm run test:concurrency`) and `scripts/role-matrix-test.js` (`npm run test:roles`).
+  - Added `tests/b9.test.js` (4 test blocks covering seed idempotency, `--force` guard, spec counts, login, and both proof scripts).
 
 ## CURRENT STATE
-- B1 through B8 are implemented and passing (`npm test` runs `b1` through `b8`).
-- Seed script (`prisma/seed.js`) and final verification / integration checks remain.
+- B1 through B9 are implemented and passing (`npm test` runs `b1` through `b9`).
+- Ready for final integration / deployment readiness check (B10).
 
 ## LOCKED - DO NOT CHANGE
 - Stack: PERN + PostgreSQL on Supabase (plain DB only, no Supabase Auth/SDK) + Prisma.
