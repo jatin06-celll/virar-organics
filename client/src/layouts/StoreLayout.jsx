@@ -3,9 +3,11 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Menu, Search, ShoppingBag, User } from 'lucide-react';
 import { Drawer } from '../components/ui/Drawer.jsx';
 import { Button } from '../components/ui/Button.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 import { cn } from '../utils/cn.js';
 
-export function StoreLayout({ cartCount = 0, user = null, onLogout }) {
+export function StoreLayout({ cartCount = 0 }) {
+  const { user, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const navigate = useNavigate();
@@ -22,6 +24,9 @@ export function StoreLayout({ cartCount = 0, user = null, onLogout }) {
       'text-sm font-medium transition-colors',
       isActive ? 'text-primary-700' : 'text-slate-600 hover:text-slate-900'
     );
+
+  const staffPanelPath = user?.role === 'ADMIN' ? '/admin' : user?.role === 'SALES' ? '/admin/leads' : null;
+  const staffPanelLabel = user?.role === 'ADMIN' ? 'Admin Panel' : 'Sales CRM';
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
@@ -41,7 +46,7 @@ export function StoreLayout({ cartCount = 0, user = null, onLogout }) {
             </Link>
           </div>
 
-          <form onSubmit={handleSearchSubmit} className="hidden flex-1 max-w-md md:flex">
+          <form onSubmit={handleSearchSubmit} className="hidden max-w-md flex-1 md:flex">
             <div className="relative w-full">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
@@ -62,9 +67,14 @@ export function StoreLayout({ cartCount = 0, user = null, onLogout }) {
             <NavLink to="/bulk-enquiry" className={navLinkClass}>
               Bulk Enquiry
             </NavLink>
-            {user && (
+            {user?.role === 'CUSTOMER' && (
               <NavLink to="/orders" className={navLinkClass}>
                 My Orders
+              </NavLink>
+            )}
+            {staffPanelPath && (
+              <NavLink to={staffPanelPath} className={navLinkClass}>
+                {staffPanelLabel}
               </NavLink>
             )}
           </nav>
@@ -89,19 +99,25 @@ export function StoreLayout({ cartCount = 0, user = null, onLogout }) {
                   <User className="h-4 w-4 text-primary-600" />
                   {user.name}
                 </span>
-                {onLogout && (
-                  <Button variant="ghost" size="sm" onClick={onLogout}>
-                    Log out
-                  </Button>
-                )}
+                <Button variant="ghost" size="sm" onClick={logout}>
+                  Log out
+                </Button>
               </div>
             ) : (
-              <Link
-                to="/login"
-                className="inline-flex min-h-[40px] items-center rounded-lg border border-borderWarm bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50"
-              >
-                Log in
-              </Link>
+              <div className="hidden items-center gap-2 sm:flex">
+                <Link
+                  to="/login"
+                  className="inline-flex min-h-[40px] items-center rounded-lg border border-borderWarm bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50"
+                >
+                  Log in
+                </Link>
+                <Link
+                  to="/register"
+                  className="inline-flex min-h-[40px] items-center rounded-lg bg-primary-600 px-3 text-sm font-medium text-white hover:bg-primary-700"
+                >
+                  Sign up
+                </Link>
+              </div>
             )}
           </div>
         </div>
@@ -151,27 +167,52 @@ export function StoreLayout({ cartCount = 0, user = null, onLogout }) {
           </NavLink>
           {user ? (
             <>
-              <NavLink
-                to="/orders"
-                onClick={() => setMobileMenuOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100"
-              >
-                My Orders
-              </NavLink>
-              {onLogout && (
-                <Button variant="secondary" className="mt-3 w-full" onClick={onLogout}>
-                  Log out
-                </Button>
+              {user.role === 'CUSTOMER' && (
+                <NavLink
+                  to="/orders"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100"
+                >
+                  My Orders
+                </NavLink>
               )}
+              {staffPanelPath && (
+                <NavLink
+                  to={staffPanelPath}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-primary-700 hover:bg-primary-50"
+                >
+                  {staffPanelLabel}
+                </NavLink>
+              )}
+              <Button
+                variant="secondary"
+                className="mt-3 w-full"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  logout();
+                }}
+              >
+                Log out
+              </Button>
             </>
           ) : (
-            <Link
-              to="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mt-3 inline-flex min-h-[40px] items-center justify-center rounded-lg bg-primary-600 px-4 text-sm font-medium text-white hover:bg-primary-700"
-            >
-              Log in
-            </Link>
+            <div className="mt-3 flex flex-col gap-2">
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-borderWarm bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-50"
+              >
+                Log in
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-primary-600 px-4 text-sm font-medium text-white hover:bg-primary-700"
+              >
+                Sign up
+              </Link>
+            </div>
           )}
         </div>
       </Drawer>

@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+
+const API_URL = process.env.API_URL || 'http://localhost:5000/api';
+
+const ACCOUNTS = [
+  { email: 'admin@virarorganics.test', password: process.env.TEST_ADMIN_PASSWORD, role: 'ADMIN' },
+  { email: 'sales@virarorganics.test', password: process.env.TEST_SALES_PASSWORD, role: 'SALES' },
+  {
+    email: 'customer@virarorganics.test',
+    password: process.env.TEST_CUSTOMER_PASSWORD,
+    role: 'CUSTOMER',
+  },
+];
+
+for (const acc of ACCOUNTS) {
+  if (!acc.password) {
+    console.error(`Missing password env var for ${acc.role}`);
+    process.exit(1);
+  }
+}
+
+async function main() {
+  // 1. Login + /auth/me for all 3 seeded roles
+  for (const acc of ACCOUNTS) {
+    const loginRes = await fetch(`${API_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: acc.email, password: acc.password }),
+    });
+    assert.equal(loginRes.status, 200, `Login failed for ${acc.role}`);
+    const loginData = await loginRes.json();
+    assert.equal(typeof loginData.token, 'string');
+    assert.equal(loginData.user.role, acc.role);
+    assert.equal(typeof loginData.user.id, 'string');
+    assert.equal(typeof loginData.user.name, 'string');
+    assert.equal(loginData.user.email, acc.email);
+
+    const meRes = await fetch(`${API_URL}/auth/me`, {
+      headers: { Authorization: `Bearer ${loginData.token}` },
+    });
+    assert.equal(meRes.status, 200, `/auth/me failed for ${acc.role}`);
+    const meData = await meRes.json();
+    assert.deepEqual(meData.user, loginData.user);
+  }
+
+  // 2. Public categories & products endpoints
+  const catRes = await fetch(`${API_URL}/categories`);
+  assert.equal(catRes.status, 200);
+  const catData = await catRes.json();
+  assert.ok(Array.isArray(catData.items));
+
+  const prodRes = await fetch(`${API_URL}/products`);
+  assert.equal(prodRes.status, 200);
+  const prodData = await prodRes.json();
+  assert.ok(Array.isArray(prodData.items));
+  assert.equal(typeof prodData.total, 'number');
+
+  console.log('contract.smoke.mjs: ALL F1 CONTRACT CHECKS PASSED');
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

@@ -3,22 +3,24 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { LayoutDashboard, LogOut, Menu, Package, ShoppingCart, Tags, Users } from 'lucide-react';
 import { Drawer } from '../components/ui/Drawer.jsx';
 import { Button } from '../components/ui/Button.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 import { cn } from '../utils/cn.js';
 
-const DEFAULT_NAV_ITEMS = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/admin/products', label: 'Products', icon: Package },
-  { to: '/admin/categories', label: 'Categories', icon: Tags },
-  { to: '/admin/orders', label: 'Orders', icon: ShoppingCart },
-  { to: '/admin/leads', label: 'Leads CRM', icon: Users },
+const ADMIN_NAV_ITEMS = [
+  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true, roles: ['ADMIN'] },
+  { to: '/admin/products', label: 'Products', icon: Package, roles: ['ADMIN'] },
+  { to: '/admin/categories', label: 'Categories', icon: Tags, roles: ['ADMIN'] },
+  { to: '/admin/orders', label: 'Orders', icon: ShoppingCart, roles: ['ADMIN'] },
+  { to: '/admin/leads', label: 'Leads CRM', icon: Users, roles: ['ADMIN', 'SALES'] },
 ];
 
-export function AdminLayout({
-  navItems = DEFAULT_NAV_ITEMS,
-  user = { name: 'Staff User', role: 'ADMIN' },
-  onLogout,
-}) {
+export function AdminLayout() {
+  const { user, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const visibleNavItems = ADMIN_NAV_ITEMS.filter(
+    (item) => !user?.role || item.roles.includes(user.role)
+  );
 
   const linkClass = ({ isActive }) =>
     cn(
@@ -30,7 +32,7 @@ export function AdminLayout({
 
   const renderLinks = (onNavigate) => (
     <nav className="space-y-1">
-      {navItems.map((item) => {
+      {visibleNavItems.map((item) => {
         const Icon = item.icon;
         return (
           <NavLink key={item.to} to={item.to} end={item.end} onClick={onNavigate} className={linkClass}>
@@ -60,7 +62,7 @@ export function AdminLayout({
       <Drawer
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
-        title="Admin Panel"
+        title={user?.role === 'SALES' ? 'Sales CRM' : 'Admin Panel'}
         side="left"
       >
         {renderLinks(() => setSidebarOpen(false))}
@@ -84,12 +86,10 @@ export function AdminLayout({
 
           <div className="flex items-center gap-3">
             <span className="text-sm text-slate-700">{user?.name}</span>
-            {onLogout && (
-              <Button variant="secondary" size="sm" onClick={onLogout}>
-                <LogOut className="h-4 w-4" />
-                Log out
-              </Button>
-            )}
+            <Button variant="secondary" size="sm" onClick={logout}>
+              <LogOut className="h-4 w-4" />
+              Log out
+            </Button>
           </div>
         </header>
 
