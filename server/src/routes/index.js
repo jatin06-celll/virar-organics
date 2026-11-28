@@ -3,6 +3,8 @@ import { env } from '../config/env.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import authRoutes from './auth.routes.js';
+import catalogRoutes from './catalog.routes.js';
+import leadsRoutes from './leads.routes.js';
 
 const router = Router();
 
@@ -11,6 +13,8 @@ router.get('/health', (_req, res) => {
 });
 
 router.use('/auth', authRoutes);
+router.use('/', catalogRoutes);
+router.use('/leads', leadsRoutes);
 
 // Dev/test-only guard verification routes; never exposed in production.
 if (env.NODE_ENV !== 'production') {

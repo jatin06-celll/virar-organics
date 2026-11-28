@@ -20,10 +20,14 @@
   - Created `src/middleware/requireAuth.js` (verifies Bearer JWT and loads user from DB on every request so role/active changes apply immediately) and `src/middleware/requireRole.js` (`403 FORBIDDEN`).
   - Mounted dev/test-only guard routes (`GET /api/_test/admin`, `/api/_test/sales`, `/api/_test/customer`) when `NODE_ENV !== 'production'`.
   - Added `tests/b3.test.js` (12 passing tests).
+- **PART B4 – Public catalogue and Bulk Order Enquiry**:
+  - Created `src/services/catalog.service.js`, `src/controllers/catalog.controller.js`, and `src/routes/catalog.routes.js` (`GET /api/categories`, `GET /api/products` with active-only filter, case-insensitive search, category filter, `ids` up to 50, `pageSize` clamp `1..50`, and `GET /api/products/:id` returning `404` on missing/malformed/inactive).
+  - Created `src/services/leads.service.js`, `src/controllers/leads.controller.js`, and `src/routes/leads.routes.js` (`POST /api/leads` with `strictLimiter`, Indian phone normalization, control-char stripping, active `productId` check + `productName` snapshot, and silent `201` honeypot `website` handling).
+  - Added `tests/b4.test.js` (13 passing tests).
 
 ## CURRENT STATE
-- Server skeleton (B1), Supabase PostgreSQL schema + Prisma client (B2), and Auth + RBAC (B3) are implemented and passing (`npm test` runs `b1.test.js`, `b2.test.js`, `b3.test.js`).
-- Catalog, Leads/CRM, Orders, Stripe Checkout + webhook, and Admin endpoints are not yet implemented.
+- Server skeleton (B1), Supabase PostgreSQL schema + Prisma client (B2), Auth + RBAC (B3), and Public Catalogue + Bulk Order Enquiry (B4) are implemented and passing (`npm test` runs `b1` through `b4`).
+- Orders, Stripe Checkout + webhook, Admin endpoints, and CRM lead management endpoints are not yet implemented.
 
 ## LOCKED - DO NOT CHANGE
 - Stack: PERN + PostgreSQL on Supabase (plain DB only, no Supabase Auth/SDK) + Prisma.
