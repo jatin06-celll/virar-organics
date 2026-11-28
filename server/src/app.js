@@ -27,7 +27,8 @@ app.use(
       if (!origin || allowedOrigins.has(origin)) {
         return callback(null, true);
       }
-      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+      // Omit Access-Control-Allow-Origin for unknown origins instead of throwing a 500.
+      return callback(null, false);
     },
     allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
   })
@@ -36,8 +37,8 @@ app.use(
 app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
 // ============================================================================
-// RAZORPAY WEBHOOK ROUTE MUST BE MOUNTED HERE (BEFORE express.json())
-// Razorpay signature verification requires the raw unparsed request body
+// STRIPE WEBHOOK ROUTE MUST BE MOUNTED HERE (BEFORE express.json())
+// Stripe signature verification requires the raw unparsed request body
 // (express.raw({ type: 'application/json' })), which express.json() would consume.
 // ============================================================================
 

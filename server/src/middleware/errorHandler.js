@@ -32,6 +32,14 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
+  // express.json({ limit: '100kb' }) throws PayloadTooLargeError (status 413 / type entity.too.large).
+  if (err?.type === 'entity.too.large' || err?.status === 413) {
+    return res.status(413).json({
+      message: 'Request body too large',
+      code: 'VALIDATION_ERROR',
+    });
+  }
+
   // Prisma unique constraint violation
   if (err?.code === 'P2002') {
     return res.status(409).json({

@@ -7,7 +7,8 @@
   - Added `src/utils/AppError.js` for structured operational errors matching `docs/API_CONTRACT.md`.
   - Added `src/middleware/asyncHandler.js`, `src/middleware/notFound.js`, `src/middleware/errorHandler.js`, `src/middleware/validate.js`, and `src/middleware/rateLimiters.js` (`generalLimiter` 300/15m and `strictLimiter` 10/15m).
   - Created `src/routes/index.js` with `GET /api/health` -> `{ status: 'ok' }`.
-  - Created `src/app.js` (trust proxy, helmet, CORS, morgan, webhook raw-body mount point before `express.json({ limit: '100kb' })`, rate limiter, routes, 404, error handler) and `src/server.js` (listens on `env.PORT` with graceful `SIGTERM`/`SIGINT` shutdown).
+  - Created `src/app.js` (trust proxy, helmet, CORS, morgan, Stripe webhook raw-body mount point before `express.json({ limit: '100kb' })`, rate limiter, routes, 404, error handler) and `src/server.js` (listens on `env.PORT` with graceful `SIGTERM`/`SIGINT` shutdown).
+  - Added `npm test` (`node --test tests/`) and `tests/b1.test.js` covering all 13 B1 verification checks.
 
 ## CURRENT STATE
 - `/server` skeleton is in place and ready for database schema (Prisma) and feature modules in subsequent parts.
@@ -20,18 +21,19 @@
 - Roles: `CUSTOMER`, `ADMIN`, `SALES` (enforced on server; no token -> 401, wrong role -> 403, someone else's order -> 404).
 - Order transitions: `PENDING -> PAID` (COD only) / `CANCELLED`, `PAID -> SHIPPED` / `CANCELLED`, `SHIPPED -> DELIVERED` / `CANCELLED`.
 - Stock changes: only by one atomic conditional update inside a transaction (`stock >= qty`).
-- Webhook: marks orders paid through one idempotent function; mounted before `express.json()` for raw body signature verification.
+- Webhook: Stripe webhook marks orders paid through one idempotent function; mounted before `express.json()` for raw body signature verification.
 - Design tokens (frontend reference): green primary, amber accent, warm off-white, Inter font.
 
 ## ASSUMPTIONS
-- `server/.env` was created locally from `.env.example` with placeholder values so the server can boot and pass `/api/health` tests before Supabase/Razorpay credentials are configured.
+- `server/.env` was created locally from `.env.example` with placeholder/local values so the server can boot and pass `/api/health` tests.
 - `CORS` allows requests with no `Origin` header (such as `curl`, health checks, and server-to-server requests) in addition to `CLIENT_URL` (and `http://localhost:5173` when `NODE_ENV !== 'production'`).
 - Malformed JSON in `express.json()` is mapped to `400 VALIDATION_ERROR` with `{ message: 'Malformed JSON in request body', code: 'VALIDATION_ERROR' }`.
 
 ## KNOWN GAPS AND TODO
 - Prisma schema (`prisma/schema.prisma`), migrations, and `prisma/seed.js` (next part).
 - Auth middleware and `/api/auth/*` routes.
-- Catalog, Leads/CRM, Orders, Razorpay payments + webhook, and Admin endpoints.
+- Catalog, Leads/CRM, Orders, Stripe Checkout + webhook, and Admin endpoints.
 
 ## BUGS FIXED
-- None yet.
+- `src/middleware/errorHandler.js`: Added `413` JSON handling for `entity.too.large` payloads (>100kb), which previously fell through to `500 INTERNAL_ERROR`.
+- `src/app.js`: Changed CORS unknown-origin handling from `callback(new Error(...))` (which caused a `500`) to `callback(null, false)` so `Access-Control-Allow-Origin` is omitted cleanly.
