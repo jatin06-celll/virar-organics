@@ -94,7 +94,24 @@ async function main() {
   const myOrdersData = await myOrdersRes.json();
   assert.ok(Array.isArray(myOrdersData.items));
 
-  console.log('contract.smoke.mjs: ALL F1+F2+F3 CONTRACT CHECKS PASSED');
+  if (myOrdersData.items.length > 0) {
+    const o = myOrdersData.items[0];
+    const orderDetailRes = await fetch(`${API_URL}/orders/${o.id}`, {
+      headers: { Authorization: `Bearer ${tokens.CUSTOMER}` },
+    });
+    assert.equal(orderDetailRes.status, 200);
+    const orderDetail = await orderDetailRes.json();
+    assert.equal(orderDetail.order.id, o.id);
+    assert.equal(typeof orderDetail.order.totalPaise, 'number');
+    assert.equal(typeof orderDetail.order.refundRequired, 'boolean');
+  }
+
+  const missingOrderRes = await fetch(`${API_URL}/orders/00000000-0000-4000-8000-999999999999`, {
+    headers: { Authorization: `Bearer ${tokens.CUSTOMER}` },
+  });
+  assert.equal(missingOrderRes.status, 404);
+
+  console.log('contract.smoke.mjs: ALL F1-F4 CONTRACT CHECKS PASSED');
 }
 
 main().catch((err) => {

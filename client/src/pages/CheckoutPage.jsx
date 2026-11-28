@@ -121,11 +121,6 @@ export function CheckoutPage() {
   }
 
   async function onSubmit(addressValues) {
-    if (paymentMethod === 'ONLINE') {
-      toast('Online Stripe checkout will be enabled in the next part');
-      return;
-    }
-
     setServerError('');
     setOutOfStockItems(null);
 
@@ -147,6 +142,12 @@ export function CheckoutPage() {
 
       clearCart();
       idempotencyKeyRef.current = crypto.randomUUID();
+
+      if (paymentMethod === 'ONLINE' && data.checkout?.url) {
+        window.location.assign(data.checkout.url);
+        return;
+      }
+
       navigate(`/order-success/${data.order.id}`, { replace: true });
     } catch (err) {
       if (err.code === 'OUT_OF_STOCK' && Array.isArray(err.extra?.items)) {
@@ -270,7 +271,7 @@ export function CheckoutPage() {
                   <span className="block text-sm font-semibold text-slate-900">
                     Pay online (Stripe)
                   </span>
-                  <span className="text-xs text-slate-600">Coming soon (Part F4)</span>
+                  <span className="text-xs text-slate-600">Cards, UPI & netbanking via Stripe Checkout.</span>
                 </div>
               </label>
             </div>
@@ -331,9 +332,8 @@ export function CheckoutPage() {
               size="lg"
               className="w-full"
               loading={isSubmitting}
-              disabled={paymentMethod === 'ONLINE'}
             >
-              Place order
+              {paymentMethod === 'ONLINE' ? 'Proceed to payment' : 'Place order'}
             </Button>
             <Link to="/cart" className="block text-center text-xs text-slate-500 hover:underline">
               ← Back to cart

@@ -12,6 +12,8 @@ import { ProductDetailPage } from './pages/ProductDetailPage.jsx';
 import { CartPage } from './pages/CartPage.jsx';
 import { CheckoutPage } from './pages/CheckoutPage.jsx';
 import { OrderSuccessPage } from './pages/OrderSuccessPage.jsx';
+import { MyOrdersPage } from './pages/MyOrdersPage.jsx';
+import { OrderDetailPage } from './pages/OrderDetailPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
@@ -53,6 +55,22 @@ export function App() {
                     element={
                       <ProtectedRoute roles={['CUSTOMER']}>
                         <OrderSuccessPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/orders"
+                    element={
+                      <ProtectedRoute roles={['CUSTOMER']}>
+                        <MyOrdersPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/orders/:id"
+                    element={
+                      <ProtectedRoute roles={['CUSTOMER']}>
+                        <OrderDetailPage />
                       </ProtectedRoute>
                     }
                   />

@@ -27,10 +27,15 @@
   - Created `src/pages/CartPage.jsx` (refreshes lines via `GET /products?ids=...`, flags unavailable / out-of-stock / price-changed, auto-reduces `qty > stock`, blocks staff accounts).
   - Created `src/pages/CheckoutPage.jsx` (prefills last address from `localStorage`, single `Idempotency-Key` ref per attempt, `409 OUT_OF_STOCK` with `'Update my cart'`, `400` field mapping, COD order placement) and `src/pages/OrderSuccessPage.jsx` (fetches `GET /orders/:id` on load/refresh).
   - Added `src/tests/f3.test.jsx` (4 passing Vitest tests) and extended `tests/contract.smoke.mjs`.
+- **PART F4 – Online payment (Stripe) & My Orders**:
+  - Enabled `Pay online (Stripe)` in `src/pages/CheckoutPage.jsx` (clears cart and redirects via `window.location.assign(checkout.url)`).
+  - Updated `src/pages/OrderSuccessPage.jsx` to poll `GET /orders/:id` every 3s for up to 60s (pausing when tab hidden, stopping on status change, showing fallback message at 60s).
+  - Created `src/pages/MyOrdersPage.jsx` (`/orders`, paginated newest first) and `src/pages/OrderDetailPage.jsx` (`/orders/:id`, status timeline, retry `Pay now` + `expiresAt` countdown, `409 ORDER_EXPIRED` handling, `Cancel order` confirm dialog, `refundRequired` notice).
+  - Added `src/tests/f4.test.jsx` (4 passing Vitest tests) and extended `tests/contract.smoke.mjs`.
 
 ## CURRENT STATE
-- F0, F1, F2, and F3 are complete and passing (`npm run build`, `npm run lint`, `npm test`, and `contract.smoke.mjs`).
-- Stripe ONLINE checkout & My Orders (F4), Bulk Enquiry & Sales CRM (F5), Admin panel & final checks remain.
+- F0 through F4 are complete and passing (`npm run build`, `npm run lint`, `npm test`, and `contract.smoke.mjs`).
+- Bulk Enquiry (F5), Admin panel & Sales CRM (F6–F7) remain.
 
 ## LOCKED - DO NOT CHANGE
 - API shapes in `docs/API_ACTUAL.md` (wins over `docs/API_CONTRACT.md` if they differ).
