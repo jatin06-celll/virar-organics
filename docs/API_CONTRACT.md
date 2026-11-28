@@ -27,7 +27,7 @@ Objects
   Order: { id, status, paymentMethod, totalPaise, address: Address, items: [OrderItem], createdAt, paidAt|null, expiresAt|null, refundRequired, customer?: {id,name,email} (admin endpoints only) }
   Lead: { id, name, phone, email, productId|null, productName|null, quantity, message, status, followUpDate|null, createdAt, updatedAt }
   LeadNote: { id, text, isSystem, createdAt, author: {id,name}|null }
-  RazorpayPayload: { keyId, razorpayOrderId, amountPaise, currency: 'INR' }
+  CheckoutPayload: { url }   (the Stripe Checkout page the browser is redirected to)
 
 Auth
   POST /auth/register  public   body {name,email,password(min 8)} -> 201 {token,user}   (always creates CUSTOMER)
@@ -46,14 +46,14 @@ Bulk Order Enquiry (public) -> becomes a Lead
 Orders (role CUSTOMER)
   POST /orders   header Idempotency-Key: <uuid> (optional, recommended)
      body {items:[{productId,qty}], address:Address, paymentMethod}
-     -> 201 {order, razorpay?: RazorpayPayload}   (razorpay only when paymentMethod=ONLINE)
-     -> 200 {order, razorpay?}  when the same Idempotency-Key was already used (returns the existing order)
+     -> 201 {order, checkout?: CheckoutPayload}   (checkout only when paymentMethod=ONLINE)
+     -> 200 {order, checkout?}  when the same Idempotency-Key was already used (returns the existing order)
      -> 409 OUT_OF_STOCK
   GET  /orders/my?page=&pageSize=   -> list of Order (own only, newest first)
   GET  /orders/:id                  -> {order}   (own only, else 404)
-  POST /orders/:id/razorpay         -> {razorpay}  (retry payment for own PENDING ONLINE order; 409 ORDER_EXPIRED)
+  POST /orders/:id/pay         -> {checkout}  (retry payment for own PENDING ONLINE order; 409 ORDER_EXPIRED)
   POST /orders/:id/cancel           -> {order}     (own PENDING order only; returns stock)
-  POST /payments/verify  body {razorpay_order_id,razorpay_payment_id,razorpay_signature} -> {order}  (idempotent)
+  (No verify endpoint with Stripe: the webhook marks orders paid; after paying the browser only polls GET /orders/:id)
 
 Admin (role ADMIN)
   GET    /admin/dashboard -> {ordersToday, revenueThisMonthPaise, newLeads}
@@ -78,4 +78,4 @@ CRM (roles ADMIN and SALES)
   POST  /leads/:id/notes  body {text (1..1000 chars)} -> 201 {note}
 
 Webhook (backend only – the frontend never calls it)
-  POST /webhooks/razorpay   raw body, signature in header x-razorpay-signature
+  POST /webhooks/stripe   raw body, signature in header stripe-signature
