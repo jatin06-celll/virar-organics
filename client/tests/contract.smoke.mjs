@@ -111,7 +111,24 @@ async function main() {
   });
   assert.equal(missingOrderRes.status, 404);
 
-  console.log('contract.smoke.mjs: ALL F1-F4 CONTRACT CHECKS PASSED');
+  // 4. Public bulk enquiry (with honeypot so no test row is persisted)
+  const leadRes = await fetch(`${API_URL}/leads`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Smoke Test',
+      phone: '9876543210',
+      email: 'smoke@example.com',
+      quantity: 10,
+      website: 'smoke-honeypot',
+    }),
+  });
+  assert.equal(leadRes.status, 201);
+  const leadData = await leadRes.json();
+  assert.equal(typeof leadData.id, 'string');
+  assert.equal(typeof leadData.message, 'string');
+
+  console.log('contract.smoke.mjs: ALL F1-F5 CONTRACT CHECKS PASSED');
 }
 
 main().catch((err) => {

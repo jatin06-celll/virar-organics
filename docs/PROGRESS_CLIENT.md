@@ -32,10 +32,14 @@
   - Updated `src/pages/OrderSuccessPage.jsx` to poll `GET /orders/:id` every 3s for up to 60s (pausing when tab hidden, stopping on status change, showing fallback message at 60s).
   - Created `src/pages/MyOrdersPage.jsx` (`/orders`, paginated newest first) and `src/pages/OrderDetailPage.jsx` (`/orders/:id`, status timeline, retry `Pay now` + `expiresAt` countdown, `409 ORDER_EXPIRED` handling, `Cancel order` confirm dialog, `refundRequired` notice).
   - Added `src/tests/f4.test.jsx` (4 passing Vitest tests) and extended `tests/contract.smoke.mjs`.
+- **PART F5 – Bulk Order Enquiry (/bulk-enquiry)**:
+  - Created `src/pages/BulkEnquiryPage.jsx` (2-column desktop layout, `react-hook-form` + `zod`, prefills logged-in `name`/`email`, product dropdown from `GET /products?pageSize=50` with fallback if query fails, `1000`-char counter, hidden `website` honeypot, `429` rate-limit message, `400` field mapping, thank-you card + reset).
+  - Mounted `/bulk-enquiry` in `src/App.jsx`.
+  - Added `src/tests/f5.test.jsx` (2 passing Vitest tests) and extended `tests/contract.smoke.mjs`.
 
 ## CURRENT STATE
-- F0 through F4 are complete and passing (`npm run build`, `npm run lint`, `npm test`, and `contract.smoke.mjs`).
-- Bulk Enquiry (F5), Admin panel & Sales CRM (F6–F7) remain.
+- F0 through F5 are complete and passing (`npm run build`, `npm run lint`, `npm test`, and `contract.smoke.mjs`).
+- Admin panel & Sales CRM (F6–F7) remain.
 
 ## LOCKED - DO NOT CHANGE
 - API shapes in `docs/API_ACTUAL.md` (wins over `docs/API_CONTRACT.md` if they differ).

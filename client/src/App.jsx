@@ -14,6 +14,7 @@ import { CheckoutPage } from './pages/CheckoutPage.jsx';
 import { OrderSuccessPage } from './pages/OrderSuccessPage.jsx';
 import { MyOrdersPage } from './pages/MyOrdersPage.jsx';
 import { OrderDetailPage } from './pages/OrderDetailPage.jsx';
+import { BulkEnquiryPage } from './pages/BulkEnquiryPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
@@ -41,6 +42,7 @@ export function App() {
                 <Route element={<StoreLayout />}>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/products/:id" element={<ProductDetailPage />} />
+                  <Route path="/bulk-enquiry" element={<BulkEnquiryPage />} />
                   <Route path="/cart" element={<CartPage />} />
                   <Route
                     path="/checkout"
