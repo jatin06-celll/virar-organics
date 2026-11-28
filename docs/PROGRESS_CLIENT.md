@@ -36,10 +36,16 @@
   - Created `src/pages/BulkEnquiryPage.jsx` (2-column desktop layout, `react-hook-form` + `zod`, prefills logged-in `name`/`email`, product dropdown from `GET /products?pageSize=50` with fallback if query fails, `1000`-char counter, hidden `website` honeypot, `429` rate-limit message, `400` field mapping, thank-you card + reset).
   - Mounted `/bulk-enquiry` in `src/App.jsx`.
   - Added `src/tests/f5.test.jsx` (2 passing Vitest tests) and extended `tests/contract.smoke.mjs`.
+- **PART F6 – Admin shell, dashboard, products and categories**:
+  - Updated `src/layouts/AdminLayout.jsx` (role-aware sidebar: ADMIN sees Dashboard, Products, Categories, Orders, Leads; SALES sees only Leads) and `src/App.jsx` (protected `/admin/products`, `/admin/categories`, `/admin/orders` for `ADMIN` only; `/admin/leads` for `ADMIN` and `SALES`).
+  - Implemented `src/pages/admin/AdminDashboardPage.jsx` (3 stat cards: Orders today, Revenue this month via `formatPaise`, New leads; loading skeletons; retry on error; links to sections).
+  - Implemented `src/pages/admin/AdminProductsPage.jsx` and `src/components/admin/ProductFormModal.jsx` (search + category filter + pagination, Inactive / Low stock / Out of stock badges, Add/Edit modal with `react-hook-form` + `zod`, rupees-to-paise via `Math.round(rupees * 100)`, live image preview, initial stock on create only, `-`/`+` & `Adjust stock` popover calling `PATCH /admin/products/:id/stock { delta }` with 409 `'Stock cannot go below 0'`, Deactivate confirm dialog & Reactivate).
+  - Implemented `src/pages/admin/AdminCategoriesPage.jsx` (inline add, inline rename, delete with confirm dialog and 409 `'category still has products'` handling).
+  - Added `src/tests/f6.test.jsx` (4 passing Vitest tests).
 
 ## CURRENT STATE
-- F0 through F5 are complete and passing (`npm run build`, `npm run lint`, `npm test`, and `contract.smoke.mjs`).
-- Admin panel & Sales CRM (F6–F7) remain.
+- F0 through F6 are complete and passing (`npm run build`, `npm run lint`, and `npm test`).
+- Admin Orders & Leads CRM (F7/F8) remain.
 
 ## LOCKED - DO NOT CHANGE
 - API shapes in `docs/API_ACTUAL.md` (wins over `docs/API_CONTRACT.md` if they differ).

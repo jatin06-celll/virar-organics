@@ -20,6 +20,9 @@ import { RegisterPage } from './pages/RegisterPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { StyleguidePage } from './pages/StyleguidePage.jsx';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage.jsx';
+import { AdminProductsPage } from './pages/admin/AdminProductsPage.jsx';
+import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage.jsx';
+import { AdminOrdersPage } from './pages/admin/AdminOrdersPage.jsx';
 import { AdminLeadsPage } from './pages/admin/AdminLeadsPage.jsx';
 
 const queryClient = new QueryClient({
@@ -95,6 +98,30 @@ export function App() {
                     element={
                       <ProtectedRoute roles={['ADMIN']}>
                         <AdminDashboardPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="products"
+                    element={
+                      <ProtectedRoute roles={['ADMIN']}>
+                        <AdminProductsPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="categories"
+                    element={
+                      <ProtectedRoute roles={['ADMIN']}>
+                        <AdminCategoriesPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="orders"
+                    element={
+                      <ProtectedRoute roles={['ADMIN']}>
+                        <AdminOrdersPage />
                       </ProtectedRoute>
                     }
                   />

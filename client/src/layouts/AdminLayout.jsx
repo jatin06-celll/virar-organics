@@ -11,7 +11,7 @@ const ADMIN_NAV_ITEMS = [
   { to: '/admin/products', label: 'Products', icon: Package, roles: ['ADMIN'] },
   { to: '/admin/categories', label: 'Categories', icon: Tags, roles: ['ADMIN'] },
   { to: '/admin/orders', label: 'Orders', icon: ShoppingCart, roles: ['ADMIN'] },
-  { to: '/admin/leads', label: 'Leads CRM', icon: Users, roles: ['ADMIN', 'SALES'] },
+  { to: '/admin/leads', label: 'Leads', icon: Users, roles: ['ADMIN', 'SALES'] },
 ];
 
 export function AdminLayout() {
