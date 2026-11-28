@@ -24,10 +24,15 @@
   - Created `src/services/catalog.service.js`, `src/controllers/catalog.controller.js`, and `src/routes/catalog.routes.js` (`GET /api/categories`, `GET /api/products` with active-only filter, case-insensitive search, category filter, `ids` up to 50, `pageSize` clamp `1..50`, and `GET /api/products/:id` returning `404` on missing/malformed/inactive).
   - Created `src/services/leads.service.js`, `src/controllers/leads.controller.js`, and `src/routes/leads.routes.js` (`POST /api/leads` with `strictLimiter`, Indian phone normalization, control-char stripping, active `productId` check + `productName` snapshot, and silent `201` honeypot `website` handling).
   - Added `tests/b4.test.js` (13 passing tests).
+- **PART B5 – Orders, checkout and stock-safety**:
+  - Created `src/services/order.service.js`, `src/controllers/order.controller.js`, and `src/routes/order.routes.js` (`POST /api/orders`, `GET /api/orders/my`, `GET /api/orders/:id`, `POST /api/orders/:id/cancel`) restricted to `CUSTOMER`.
+  - Implemented `createOrder` with duplicate-item merging, `productId`-sorted lock ordering, atomic conditional stock decrements (`isActive: true, stock: { gte: qty }`), full transaction rollback + `409 OUT_OF_STOCK` with post-rollback available counts, DB-authoritative pricing, and `(userId, idempotencyKey)` deduplication (including `P2002` race handling -> `200`).
+  - Implemented shared `cancelOrder(orderId, { reason })` guarded by `stockReturned: false` so stock is returned at most once, setting `refundRequired: true` if a paid `ONLINE` order is cancelled.
+  - Added `tests/b5.test.js` (12 passing tests covering happy path, rollback, idempotency races, 10/20 parallel concurrency & deadlock safety, RBAC/ownership, and double-cancel).
 
 ## CURRENT STATE
-- Server skeleton (B1), Supabase PostgreSQL schema + Prisma client (B2), Auth + RBAC (B3), and Public Catalogue + Bulk Order Enquiry (B4) are implemented and passing (`npm test` runs `b1` through `b4`).
-- Orders, Stripe Checkout + webhook, Admin endpoints, and CRM lead management endpoints are not yet implemented.
+- B1 through B5 are implemented and passing (`npm test` runs `b1` through `b5`).
+- Stripe Checkout session creation (`POST /orders/:id/pay`), Stripe webhook (`POST /webhooks/stripe`), expiry job, Admin endpoints, and CRM lead management endpoints remain.
 
 ## LOCKED - DO NOT CHANGE
 - Stack: PERN + PostgreSQL on Supabase (plain DB only, no Supabase Auth/SDK) + Prisma.
