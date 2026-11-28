@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "test": "node --test tests/",
+    "test": "node --test --test-concurrency=1 tests/",
     "db:migrate": "prisma migrate dev",
     "db:seed": "node prisma/seed.js"
   },

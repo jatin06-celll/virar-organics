@@ -40,10 +40,14 @@
   - Created `src/services/admin.service.js`, `src/controllers/admin.controller.js`, and `src/routes/admin.routes.js` guarded by `requireAuth` + `requireRole('ADMIN')`.
   - Implemented admin product CRUD (with `.strict()` rejecting `stock` on `PATCH`, soft delete, and atomic parameterised `$executeRaw` stock delta), case-insensitive category CRUD (with product-in-use `409` delete guard), admin order list/detail/status transitions (COD-only `PENDING -> PAID`, optimistic concurrency `409 CONFLICT`, shared `cancelOrder`), IST dashboard (`ordersToday`, `revenueThisMonthPaise`, `newLeads`), and `POST /api/admin/users` (fixed `SALES` role).
   - Added `tests/b7.test.js` (9 test blocks covering all B7 & `istDate` scenarios).
+- **PART B8 – Mini CRM for leads**:
+  - Extended `src/services/leads.service.js`, `src/controllers/leads.controller.js`, and `src/routes/leads.routes.js` with `GET /api/leads`, `GET /api/leads/today`, `GET /api/leads/:id`, `PATCH /api/leads/:id`, and `POST /api/leads/:id/notes` guarded by `requireAuth` + `requireRole('ADMIN', 'SALES')`.
+  - Implemented IST `today`/`overdue` grouping via `todayIstDateString()` (excluding `CONVERTED` and `LOST`), real calendar-date & non-past validation on `followUpDate`, and transactional system notes on status/follow-up changes.
+  - Added `tests/b8.test.js` (9 test blocks covering RBAC, IST midnight boundary, validation, transactional notes, 404s, and SALES isolation).
 
 ## CURRENT STATE
-- B1 through B7 are implemented and passing (`npm test` runs `b1` through `b7`).
-- CRM lead management endpoints (`/api/leads/*` for `ADMIN`/`SALES`) and seed script remain.
+- B1 through B8 are implemented and passing (`npm test` runs `b1` through `b8`).
+- Seed script (`prisma/seed.js`) and final verification / integration checks remain.
 
 ## LOCKED - DO NOT CHANGE
 - Stack: PERN + PostgreSQL on Supabase (plain DB only, no Supabase Auth/SDK) + Prisma.
