@@ -49,3 +49,15 @@ export function formatDateTime(value) {
     hour12: true,
   }).format(date);
 }
+
+/**
+ * Returns today's IST calendar date as 'YYYY-MM-DD'.
+ */
+export function todayIstDateString(now = new Date()) {
+  const istOffsetMs = 5.5 * 60 * 60 * 1000;
+  const istShifted = new Date(now.getTime() + istOffsetMs);
+  const y = istShifted.getUTCFullYear();
+  const m = String(istShifted.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(istShifted.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}

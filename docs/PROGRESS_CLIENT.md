@@ -46,10 +46,13 @@
   - Updated `src/components/ui/Drawer.jsx` with configurable `widthClass`.
   - Implemented `src/pages/admin/AdminOrdersPage.jsx` (status filter tabs, debounced search, pagination, red `'Refund needed'` badge, order detail Drawer with customer, address, items, payment details, timestamps, strict state-machine actions: `PENDING` COD-only `'Mark as paid'` + `'Cancel'`, `PAID` `'Mark shipped'` + `'Cancel'`, `SHIPPED` `'Mark delivered'` + `'Cancel'`, Cancel `ConfirmDialog`, `409` conflict/invalid-transition toast + refetch, per-tab empty state).
   - Added `src/tests/f7.test.jsx` (2 passing Vitest tests).
+- **PART F8 – Mini CRM screens (/admin/leads)**:
+  - Added `todayIstDateString()` in `src/utils/format.js`.
+  - Implemented `src/pages/admin/AdminLeadsPage.jsx` and `src/components/admin/LeadDetailDrawer.jsx` (`Today's follow-ups` with `Due today` and `Overdue` lists + empty state, status tabs, debounced search, pagination, desktop table / mobile cards, one-click `Mark contacted`, Drawer with `tel:` / `mailto:` / `wa.me/91` links, immediate status save, IST `min=today` & clearable follow-up date, optimistic UI with rollback on error, system vs human notes timeline with `whitespace-pre-wrap` plain-text rendering, `Add note` with `Ctrl+Enter` submit, and `refetchOnWindowFocus`).
+  - Added `src/tests/f8.test.jsx` (2 passing Vitest tests).
 
 ## CURRENT STATE
-- F0 through F7 are complete and passing (`npm run build`, `npm run lint`, and `npm test`).
-- Leads CRM (F8) remains.
+- All frontend parts F0 through F8 are complete and passing (`npm run build`, `npm run lint`, and `npm test`).
 
 ## LOCKED - DO NOT CHANGE
 - API shapes in `docs/API_ACTUAL.md` (wins over `docs/API_CONTRACT.md` if they differ).
