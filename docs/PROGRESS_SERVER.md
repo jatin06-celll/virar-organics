@@ -15,10 +15,15 @@
   - Exported the Prisma Client singleton in `src/config/prisma.js`.
   - Documented the schema and constraint rationale in `docs/DB_SCHEMA.md`.
   - Added `tests/b2.test.js` verifying schema columns, CHECK constraints, unique constraints, Restrict/Cascade FKs, RLS on every table, and pooler connectivity.
+- **PART B3 – Auth and role-based access control**:
+  - Created `src/services/auth.service.js`, `src/controllers/auth.controller.js`, and `src/routes/auth.routes.js` (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`) with `strictLimiter`, lowercase email normalization, `bcryptjs` cost 10, 72-byte password cap, constant-time dummy-hash login comparison, `P2002` race handling -> `409 EMAIL_TAKEN`, and `{ sub }` HS256 JWTs.
+  - Created `src/middleware/requireAuth.js` (verifies Bearer JWT and loads user from DB on every request so role/active changes apply immediately) and `src/middleware/requireRole.js` (`403 FORBIDDEN`).
+  - Mounted dev/test-only guard routes (`GET /api/_test/admin`, `/api/_test/sales`, `/api/_test/customer`) when `NODE_ENV !== 'production'`.
+  - Added `tests/b3.test.js` (12 passing tests).
 
 ## CURRENT STATE
-- Express skeleton (B1) and Supabase PostgreSQL schema + Prisma client (B2) are in place and tested (`npm test` runs `b1.test.js` + `b2.test.js`).
-- Auth, catalog, orders, Stripe Checkout + webhook, admin, and CRM endpoints are not yet implemented.
+- Server skeleton (B1), Supabase PostgreSQL schema + Prisma client (B2), and Auth + RBAC (B3) are implemented and passing (`npm test` runs `b1.test.js`, `b2.test.js`, `b3.test.js`).
+- Catalog, Leads/CRM, Orders, Stripe Checkout + webhook, and Admin endpoints are not yet implemented.
 
 ## LOCKED - DO NOT CHANGE
 - Stack: PERN + PostgreSQL on Supabase (plain DB only, no Supabase Auth/SDK) + Prisma.
