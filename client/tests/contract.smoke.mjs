@@ -21,6 +21,7 @@ for (const acc of ACCOUNTS) {
 
 async function main() {
   // 1. Login + /auth/me for all 3 seeded roles
+  const tokens = {};
   for (const acc of ACCOUNTS) {
     const loginRes = await fetch(`${API_URL}/auth/login`, {
       method: 'POST',
@@ -29,6 +30,7 @@ async function main() {
     });
     assert.equal(loginRes.status, 200, `Login failed for ${acc.role}`);
     const loginData = await loginRes.json();
+    tokens[acc.role] = loginData.token;
     assert.equal(typeof loginData.token, 'string');
     assert.equal(loginData.user.role, acc.role);
     assert.equal(typeof loginData.user.id, 'string');
@@ -77,7 +79,22 @@ async function main() {
   const missingProdRes = await fetch(`${API_URL}/products/00000000-0000-4000-8000-999999999999`);
   assert.equal(missingProdRes.status, 404);
 
-  console.log('contract.smoke.mjs: ALL F1+F2 CONTRACT CHECKS PASSED');
+  // 3. Cart refresh (?ids=) and CUSTOMER /orders/my
+  if (prodData.items.length > 0) {
+    const idsRes = await fetch(`${API_URL}/products?ids=${prodData.items[0].id}&pageSize=50`);
+    assert.equal(idsRes.status, 200);
+    const idsData = await idsRes.json();
+    assert.equal(idsData.items[0].id, prodData.items[0].id);
+  }
+
+  const myOrdersRes = await fetch(`${API_URL}/orders/my`, {
+    headers: { Authorization: `Bearer ${tokens.CUSTOMER}` },
+  });
+  assert.equal(myOrdersRes.status, 200);
+  const myOrdersData = await myOrdersRes.json();
+  assert.ok(Array.isArray(myOrdersData.items));
+
+  console.log('contract.smoke.mjs: ALL F1+F2+F3 CONTRACT CHECKS PASSED');
 }
 
 main().catch((err) => {

@@ -9,6 +9,9 @@ import { StoreLayout } from './layouts/StoreLayout.jsx';
 import { AdminLayout } from './layouts/AdminLayout.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { ProductDetailPage } from './pages/ProductDetailPage.jsx';
+import { CartPage } from './pages/CartPage.jsx';
+import { CheckoutPage } from './pages/CheckoutPage.jsx';
+import { OrderSuccessPage } from './pages/OrderSuccessPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
@@ -36,6 +39,23 @@ export function App() {
                 <Route element={<StoreLayout />}>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/products/:id" element={<ProductDetailPage />} />
+                  <Route path="/cart" element={<CartPage />} />
+                  <Route
+                    path="/checkout"
+                    element={
+                      <ProtectedRoute roles={['CUSTOMER']}>
+                        <CheckoutPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/order-success/:id"
+                    element={
+                      <ProtectedRoute roles={['CUSTOMER']}>
+                        <OrderSuccessPage />
+                      </ProtectedRoute>
+                    }
+                  />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
                   {import.meta.env.DEV && <Route path="/_styleguide" element={<StyleguidePage />} />}

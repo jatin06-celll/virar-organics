@@ -21,10 +21,16 @@
   - Implemented `src/pages/ProductDetailPage.jsx` (breadcrumb, large image, category link, `QuantityStepper` capped at `1..stock`, Add to cart + toast, `404` view).
   - Wired `/products/:id` in `App.jsx` and synced navbar search + cart badge in `StoreLayout.jsx`.
   - Added `src/tests/f2.test.jsx` (4 passing Vitest tests) and extended `tests/contract.smoke.mjs`.
+- **PART F3 – Cart and checkout (COD)**:
+  - Upgraded `src/context/CartContext.jsx` to persist `[{ productId, qty }]` in `localStorage` (`vo_cart`), clamp `qty` `1..99`, reset corrupted storage, sync across tabs via `storage` event, and track `seenPrices`.
+  - Created `src/constants/indianStates.js` and `src/utils/validators.js` (`indianPhoneSchema`, `pincodeSchema`, `addressSchema`, `rupeesToPaise`).
+  - Created `src/pages/CartPage.jsx` (refreshes lines via `GET /products?ids=...`, flags unavailable / out-of-stock / price-changed, auto-reduces `qty > stock`, blocks staff accounts).
+  - Created `src/pages/CheckoutPage.jsx` (prefills last address from `localStorage`, single `Idempotency-Key` ref per attempt, `409 OUT_OF_STOCK` with `'Update my cart'`, `400` field mapping, COD order placement) and `src/pages/OrderSuccessPage.jsx` (fetches `GET /orders/:id` on load/refresh).
+  - Added `src/tests/f3.test.jsx` (4 passing Vitest tests) and extended `tests/contract.smoke.mjs`.
 
 ## CURRENT STATE
-- F0, F1, and F2 are complete and passing (`npm run build`, `npm run lint`, `npm test`, and `contract.smoke.mjs`).
-- Bulk Enquiry (F3), full Cart & Checkout (F4), My Orders (F5), Admin & CRM panels (F6–F7) remain.
+- F0, F1, F2, and F3 are complete and passing (`npm run build`, `npm run lint`, `npm test`, and `contract.smoke.mjs`).
+- Stripe ONLINE checkout & My Orders (F4), Bulk Enquiry & Sales CRM (F5), Admin panel & final checks remain.
 
 ## LOCKED - DO NOT CHANGE
 - API shapes in `docs/API_ACTUAL.md` (wins over `docs/API_CONTRACT.md` if they differ).
