@@ -35,10 +35,15 @@
   - Updated `POST /api/orders` (`ONLINE` creates Checkout Session after commit, or cancels + `502` on Stripe failure) and added `POST /api/orders/:id/pay` (409 `ORDER_EXPIRED` when past `expiresAt`).
   - Created `src/jobs/expireOrders.js` (runs every 60s from `src/server.js`, last-chance `sessions.retrieve` check before cancelling) and `scripts/simulate-webhook.js`.
   - Added `tests/b6.test.js` (13 passing tests with Stripe mocked).
+- **PART B7 – Admin APIs (products, categories, orders, dashboard)**:
+  - Created `src/utils/istDate.js` (`istDayRange`, `istMonthRange`, `todayIstDateString` using fixed UTC+05:30).
+  - Created `src/services/admin.service.js`, `src/controllers/admin.controller.js`, and `src/routes/admin.routes.js` guarded by `requireAuth` + `requireRole('ADMIN')`.
+  - Implemented admin product CRUD (with `.strict()` rejecting `stock` on `PATCH`, soft delete, and atomic parameterised `$executeRaw` stock delta), case-insensitive category CRUD (with product-in-use `409` delete guard), admin order list/detail/status transitions (COD-only `PENDING -> PAID`, optimistic concurrency `409 CONFLICT`, shared `cancelOrder`), IST dashboard (`ordersToday`, `revenueThisMonthPaise`, `newLeads`), and `POST /api/admin/users` (fixed `SALES` role).
+  - Added `tests/b7.test.js` (9 test blocks covering all B7 & `istDate` scenarios).
 
 ## CURRENT STATE
-- B1 through B6 are implemented and passing (`npm test` runs `b1` through `b6`).
-- Admin endpoints (B7/B8), CRM lead management endpoints (B9), and seed script remain.
+- B1 through B7 are implemented and passing (`npm test` runs `b1` through `b7`).
+- CRM lead management endpoints (`/api/leads/*` for `ADMIN`/`SALES`) and seed script remain.
 
 ## LOCKED - DO NOT CHANGE
 - Stack: PERN + PostgreSQL on Supabase (plain DB only, no Supabase Auth/SDK) + Prisma.
