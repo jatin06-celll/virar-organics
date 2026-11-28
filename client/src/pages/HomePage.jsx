@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react';
@@ -21,15 +21,20 @@ export function HomePage() {
   const urlPage = Number.isFinite(rawPage) && rawPage >= 1 ? rawPage : 1;
 
   const [searchInput, setSearchInput] = useState(urlSearch);
+  const localTypedRef = useRef(false);
   const debouncedSearch = useDebounce(searchInput.trim().slice(0, 100), 400);
 
   // Sync local input when navbar search or browser back/forward changes URL `search`.
   useEffect(() => {
-    setSearchInput(urlSearch);
+    if (!localTypedRef.current) {
+      setSearchInput(urlSearch);
+    }
   }, [urlSearch]);
 
   // Push debounced search into URL query string and reset to page 1.
   useEffect(() => {
+    if (!localTypedRef.current) return;
+    localTypedRef.current = false;
     if (debouncedSearch === urlSearch) return;
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
@@ -158,7 +163,10 @@ export function HomePage() {
               type="search"
               value={searchInput}
               maxLength={100}
-              onChange={(e) => setSearchInput(e.target.value)}
+              onChange={(e) => {
+                localTypedRef.current = true;
+                setSearchInput(e.target.value);
+              }}
               placeholder="Search products..."
               aria-label="Filter products by keyword"
               className="h-10 w-full rounded-lg border border-borderWarm bg-white pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-500"
@@ -167,7 +175,10 @@ export function HomePage() {
               <button
                 type="button"
                 aria-label="Clear search"
-                onClick={() => setSearchInput('')}
+                onClick={() => {
+                  localTypedRef.current = true;
+                  setSearchInput('');
+                }}
                 className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700"
               >
                 <X className="h-4 w-4" />
@@ -253,7 +264,7 @@ export function HomePage() {
             <div
               className={cn(
                 'grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4',
-                productsQuery.isPlaceholderData && 'opacity-70 transition-opacity'
+                productsQuery.isPlaceholderData && 'opacity-90 transition-opacity'
               )}
             >
               {items.map((product) => (

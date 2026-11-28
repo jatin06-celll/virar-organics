@@ -1,6 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-router-dom';
-import { Menu, Search, ShoppingBag, User } from 'lucide-react';
+import {
+  Leaf,
+  Mail,
+  MapPin,
+  Menu,
+  Phone,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
+  Truck,
+  User,
+} from 'lucide-react';
 import { Drawer } from '../components/ui/Drawer.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { useAuth } from '../hooks/useAuth.js';
@@ -15,22 +26,28 @@ export function StoreLayout() {
   const urlSearch = searchParams.get('search') || '';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchText, setSearchText] = useState(urlSearch);
+  const navTypedRef = useRef(false);
   const debouncedNavSearch = useDebounce(searchText.trim().slice(0, 100), 400);
   const navigate = useNavigate();
 
   useEffect(() => {
-    setSearchText(urlSearch);
+    if (!navTypedRef.current) {
+      setSearchText(urlSearch);
+    }
   }, [urlSearch]);
 
   useEffect(() => {
+    if (!navTypedRef.current) return;
+    navTypedRef.current = false;
     if (debouncedNavSearch === urlSearch) return;
-    if (debouncedNavSearch) {
-      navigate(`/?search=${encodeURIComponent(debouncedNavSearch)}`, { replace: true });
-    }
+    navigate(debouncedNavSearch ? `/?search=${encodeURIComponent(debouncedNavSearch)}` : '/', {
+      replace: true,
+    });
   }, [debouncedNavSearch, urlSearch, navigate]);
 
   function handleSearchSubmit(e) {
     e.preventDefault();
+    navTypedRef.current = false;
     const q = searchText.trim();
     navigate(q ? `/?search=${encodeURIComponent(q)}` : '/');
     setMobileMenuOpen(false);
@@ -69,7 +86,10 @@ export function StoreLayout() {
               <input
                 type="search"
                 value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
+                onChange={(e) => {
+                  navTypedRef.current = true;
+                  setSearchText(e.target.value);
+                }}
                 placeholder="Search grains, oils, honey..."
                 aria-label="Search products"
                 className="h-10 w-full rounded-lg border border-borderWarm bg-canvas pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-500 focus:bg-white"
@@ -152,7 +172,10 @@ export function StoreLayout() {
             <input
               type="search"
               value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
+              onChange={(e) => {
+                navTypedRef.current = true;
+                setSearchText(e.target.value);
+              }}
               placeholder="Search products..."
               aria-label="Search products"
               className="h-10 w-full rounded-lg border border-borderWarm bg-canvas pl-9 pr-3 text-sm"
@@ -238,16 +261,168 @@ export function StoreLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-borderWarm bg-white py-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} Virar Organics. Farm-fresh organic staples.</p>
-          <div className="flex items-center gap-4">
-            <Link to="/bulk-enquiry" className="hover:text-slate-800">
-              Bulk Orders
-            </Link>
-            <Link to="/" className="hover:text-slate-800">
-              Storefront
-            </Link>
+      <footer className="border-t border-borderWarm bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-10">
+          {/* Trust Highlights */}
+          <div className="mb-8 grid grid-cols-1 gap-4 rounded-xl border border-borderWarm bg-canvas p-4 sm:grid-cols-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
+                <Leaf className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-slate-900">100% Certified Organic</p>
+                <p className="text-xs text-slate-600">Chemical-free staples from Virar &amp; Palghar farms</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
+                <Truck className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-slate-900">Pan-India Dispatch</p>
+                <p className="text-xs text-slate-600">Freshly milled batches packed within 24 hours</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-700">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-slate-900">Secure Checkout &amp; COD</p>
+                <p className="text-xs text-slate-600">Pay via Stripe (Cards/UPI) or Cash on Delivery</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Main Footer Columns */}
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-3">
+              <Link to="/" className="inline-block text-lg font-bold tracking-tight text-primary-700">
+                Virar Organics
+              </Link>
+              <p className="text-xs leading-relaxed text-slate-600">
+                Stone-ground ancient grains, lakdi-ghani wood-pressed oils, A2 Gir cow bilona ghee,
+                and raw forest honey delivered straight from local farmers to your kitchen.
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                <span className="rounded-full bg-primary-50 px-2.5 py-0.5 text-[11px] font-medium text-primary-700">
+                  Farm-Direct
+                </span>
+                <span className="rounded-full bg-accent-100 px-2.5 py-0.5 text-[11px] font-medium text-accent-700">
+                  Zero Preservatives
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="text-sm font-semibold text-slate-900">Shop Categories</h3>
+              <ul className="space-y-2 text-xs text-slate-600">
+                <li>
+                  <Link to="/" className="hover:text-primary-700">
+                    All Organic Products
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/?category=00000000-0000-4000-8000-000000000001"
+                    className="hover:text-primary-700"
+                  >
+                    Grains &amp; Flours
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/?category=00000000-0000-4000-8000-000000000002"
+                    className="hover:text-primary-700"
+                  >
+                    Unpolished Pulses
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/?category=00000000-0000-4000-8000-000000000003"
+                    className="hover:text-primary-700"
+                  >
+                    Wood-Pressed Oils &amp; Ghee
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/?category=00000000-0000-4000-8000-000000000004"
+                    className="hover:text-primary-700"
+                  >
+                    Spices &amp; Sweeteners
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="text-sm font-semibold text-slate-900">Customer &amp; Wholesale</h3>
+              <ul className="space-y-2 text-xs text-slate-600">
+                <li>
+                  <Link to="/cart" className="hover:text-primary-700">
+                    Shopping Cart
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/orders" className="hover:text-primary-700">
+                    Track My Orders
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/bulk-enquiry" className="hover:text-primary-700">
+                    Bulk &amp; B2B Order Enquiry
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/login" className="hover:text-primary-700">
+                    Customer Login
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/register" className="hover:text-primary-700">
+                    Create Account
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-2.5">
+              <h3 className="text-sm font-semibold text-slate-900">Contact &amp; Farm Store</h3>
+              <ul className="space-y-2 text-xs text-slate-600">
+                <li className="flex items-start gap-2">
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary-700" />
+                  <span>Agashi Road, Virar West, Palghar, Maharashtra 401303</span>
+                </li>
+                <li>
+                  <a
+                    href="tel:+919876543210"
+                    className="inline-flex items-center gap-2 hover:text-primary-700"
+                  >
+                    <Phone className="h-3.5 w-3.5 shrink-0 text-primary-700" />
+                    <span>+91 98765 43210</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="mailto:support@virarorganics.in"
+                    className="inline-flex items-center gap-2 hover:text-primary-700"
+                  >
+                    <Mail className="h-3.5 w-3.5 shrink-0 text-primary-700" />
+                    <span>support@virarorganics.in</span>
+                  </a>
+                </li>
+                <li className="pt-1 text-[11px] text-slate-500">
+                  Support Hours: Mon–Sat, 9:00 AM – 7:00 PM IST
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-borderWarm pt-5 text-xs text-slate-500 sm:flex-row">
+            <p>© {new Date().getFullYear()} Virar Organics. All rights reserved.</p>
+            <p>Payments: Stripe (Cards / UPI) • Cash on Delivery • GST Invoices for Bulk Orders</p>
           </div>
         </div>
       </footer>

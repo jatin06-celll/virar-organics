@@ -23,8 +23,8 @@ const imageUrlSchema = z
   .string()
   .trim()
   .refine(
-    (v) => v === '' || /^https?:\/\/.+/i.test(v),
-    'imageUrl must be an http(s) URL or empty'
+    (v) => v === '' || v.startsWith('/images/') || /^https?:\/\/.+/i.test(v),
+    'imageUrl must be an http(s) URL, /images/ path, or empty'
   );
 
 const listProductsQuerySchema = z.object({

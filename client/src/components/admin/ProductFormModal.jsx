@@ -8,6 +8,7 @@ import { rupeesToPaise } from '../../utils/validators.js';
 
 function isValidHttpUrl(val) {
   if (!val) return true;
+  if (val.startsWith('/images/')) return true;
   try {
     const parsed = new URL(val);
     return parsed.protocol === 'http:' || parsed.protocol === 'https:';
