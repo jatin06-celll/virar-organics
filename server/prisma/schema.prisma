@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+  SALES
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  COD
+  ONLINE
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  CONVERTED
+  LOST
+}
+
+model User {
+  id           String     @id @default(uuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role       @default(CUSTOMER)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  orders       Order[]
+  leadNotes    LeadNote[]
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Product {
+  id          String      @id @default(uuid())
+  name        String
+  description String
+  pricePaise  Int
+  imageUrl    String
+  stock       Int
+  isActive    Boolean     @default(true)
+  categoryId  String
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+  leads       Lead[]
+
+  @@index([categoryId])
+  @@index([isActive])
+}
+
+model Order {
+  id                    String        @id @default(uuid())
+  userId                String
+  user                  User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status                OrderStatus   @default(PENDING)
+  paymentMethod         PaymentMethod
+  totalPaise            Int
+  addrFullName          String
+  addrPhone             String
+  addrLine1             String
+  addrLine2             String?
+  addrCity              String
+  addrState             String
+  addrPincode           String
+  stripeSessionId       String?       @unique
+  stripePaymentIntentId String?       @unique
+  idempotencyKey        String?
+  paidAt                DateTime?
+  cancelledAt           DateTime?
+  expiresAt             DateTime?
+  stockReturned         Boolean       @default(false)
+  refundRequired        Boolean       @default(false)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  items                 OrderItem[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([status, expiresAt])
+}
+
+model OrderItem {
+  id         String  @id @default(uuid())
+  orderId    String
+  order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  name       String
+  pricePaise Int
+  qty        Int
+
+  @@unique([orderId, productId])
+}
+
+model Lead {
+  id           String     @id @default(uuid())
+  name         String
+  phone        String
+  email        String
+  productId    String?
+  product      Product?   @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName  String?
+  quantity     Int
+  message      String     @default("")
+  status       LeadStatus @default(NEW)
+  followUpDate DateTime?  @db.Date
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  notes        LeadNote[]
+
+  @@index([status])
+  @@index([followUpDate])
+}
+
+model LeadNote {
+  id        String   @id @default(uuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  text      String
+  isSystem  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model ProcessedWebhookEvent {
+  eventId   String   @id
+  createdAt DateTime @default(now())
+}

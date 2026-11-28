@@ -9,10 +9,16 @@
   - Created `src/routes/index.js` with `GET /api/health` -> `{ status: 'ok' }`.
   - Created `src/app.js` (trust proxy, helmet, CORS, morgan, Stripe webhook raw-body mount point before `express.json({ limit: '100kb' })`, rate limiter, routes, 404, error handler) and `src/server.js` (listens on `env.PORT` with graceful `SIGTERM`/`SIGINT` shutdown).
   - Added `npm test` (`node --test tests/`) and `tests/b1.test.js` covering all 13 B1 verification checks.
+- **PART B2 – Database schema (Prisma + Supabase PostgreSQL)**:
+  - Created `prisma/schema.prisma` with `User`, `Category`, `Product`, `Order`, `OrderItem`, `Lead`, `LeadNote`, `ProcessedWebhookEvent`, and contract enums (`Role`, `OrderStatus`, `PaymentMethod`, `LeadStatus`).
+  - Generated `prisma/migrations/20261128082618_init/migration.sql`, added DB-level `CHECK` constraints (`Product.stock >= 0`, `Product.pricePaise > 0`, `OrderItem.qty > 0`, `Lead.quantity > 0`, `Order.totalPaise >= 0`) and `ENABLE ROW LEVEL SECURITY` on all 8 tables, and applied it to Supabase.
+  - Exported the Prisma Client singleton in `src/config/prisma.js`.
+  - Documented the schema and constraint rationale in `docs/DB_SCHEMA.md`.
+  - Added `tests/b2.test.js` verifying schema columns, CHECK constraints, unique constraints, Restrict/Cascade FKs, RLS on every table, and pooler connectivity.
 
 ## CURRENT STATE
-- `/server` skeleton is in place and ready for database schema (Prisma) and feature modules in subsequent parts.
-- Only `GET /api/health` is mounted; auth, catalog, orders, payments, admin, CRM, and webhooks are not yet implemented.
+- Express skeleton (B1) and Supabase PostgreSQL schema + Prisma client (B2) are in place and tested (`npm test` runs `b1.test.js` + `b2.test.js`).
+- Auth, catalog, orders, Stripe Checkout + webhook, admin, and CRM endpoints are not yet implemented.
 
 ## LOCKED - DO NOT CHANGE
 - Stack: PERN + PostgreSQL on Supabase (plain DB only, no Supabase Auth/SDK) + Prisma.
