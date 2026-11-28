@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn.js';
 
-export function Drawer({ open, onClose, title, side = 'left', children }) {
+export function Drawer({ open, onClose, title, side = 'left', widthClass = 'w-72', children }) {
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
@@ -24,7 +24,8 @@ export function Drawer({ open, onClose, title, side = 'left', children }) {
     >
       <div
         className={cn(
-          'flex h-full w-72 max-w-[85vw] flex-col bg-white shadow-xl',
+          'flex h-full max-w-[90vw] flex-col bg-white shadow-xl',
+          widthClass,
           side === 'right' ? 'ml-auto' : 'mr-auto'
         )}
         onClick={(e) => e.stopPropagation()}

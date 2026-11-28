@@ -42,10 +42,14 @@
   - Implemented `src/pages/admin/AdminProductsPage.jsx` and `src/components/admin/ProductFormModal.jsx` (search + category filter + pagination, Inactive / Low stock / Out of stock badges, Add/Edit modal with `react-hook-form` + `zod`, rupees-to-paise via `Math.round(rupees * 100)`, live image preview, initial stock on create only, `-`/`+` & `Adjust stock` popover calling `PATCH /admin/products/:id/stock { delta }` with 409 `'Stock cannot go below 0'`, Deactivate confirm dialog & Reactivate).
   - Implemented `src/pages/admin/AdminCategoriesPage.jsx` (inline add, inline rename, delete with confirm dialog and 409 `'category still has products'` handling).
   - Added `src/tests/f6.test.jsx` (4 passing Vitest tests).
+- **PART F7 – Admin orders (/admin/orders)**:
+  - Updated `src/components/ui/Drawer.jsx` with configurable `widthClass`.
+  - Implemented `src/pages/admin/AdminOrdersPage.jsx` (status filter tabs, debounced search, pagination, red `'Refund needed'` badge, order detail Drawer with customer, address, items, payment details, timestamps, strict state-machine actions: `PENDING` COD-only `'Mark as paid'` + `'Cancel'`, `PAID` `'Mark shipped'` + `'Cancel'`, `SHIPPED` `'Mark delivered'` + `'Cancel'`, Cancel `ConfirmDialog`, `409` conflict/invalid-transition toast + refetch, per-tab empty state).
+  - Added `src/tests/f7.test.jsx` (2 passing Vitest tests).
 
 ## CURRENT STATE
-- F0 through F6 are complete and passing (`npm run build`, `npm run lint`, and `npm test`).
-- Admin Orders & Leads CRM (F7/F8) remain.
+- F0 through F7 are complete and passing (`npm run build`, `npm run lint`, and `npm test`).
+- Leads CRM (F8) remains.
 
 ## LOCKED - DO NOT CHANGE
 - API shapes in `docs/API_ACTUAL.md` (wins over `docs/API_CONTRACT.md` if they differ).
