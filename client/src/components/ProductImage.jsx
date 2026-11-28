@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Leaf } from 'lucide-react';
 import { cn } from '../utils/cn.js';
 
-export function ProductImage({ src, alt, className }) {
+export function ProductImage({ src, alt, className, width = 400, height = 400 }) {
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) {
@@ -24,6 +24,8 @@ export function ProductImage({ src, alt, className }) {
     <img
       src={src}
       alt={alt}
+      width={width}
+      height={height}
       loading="lazy"
       onError={() => setFailed(true)}
       className={cn('object-cover', className)}

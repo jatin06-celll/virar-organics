@@ -50,9 +50,15 @@
   - Added `todayIstDateString()` in `src/utils/format.js`.
   - Implemented `src/pages/admin/AdminLeadsPage.jsx` and `src/components/admin/LeadDetailDrawer.jsx` (`Today's follow-ups` with `Due today` and `Overdue` lists + empty state, status tabs, debounced search, pagination, desktop table / mobile cards, one-click `Mark contacted`, Drawer with `tel:` / `mailto:` / `wa.me/91` links, immediate status save, IST `min=today` & clearable follow-up date, optimistic UI with rollback on error, system vs human notes timeline with `whitespace-pre-wrap` plain-text rendering, `Add note` with `Ctrl+Enter` submit, and `refetchOnWindowFocus`).
   - Added `src/tests/f8.test.jsx` (2 passing Vitest tests).
+- **PART F9 – Polish, responsiveness and deploy readiness**:
+  - Added `src/hooks/useFocusTrap.js` and wired focus trapping + Escape handling into `Modal.jsx` and `Drawer.jsx` (plus full-screen mobile drawers).
+  - Wired `aria-invalid` and `aria-describedby` error linking across `FormField.jsx`, `Input.jsx`, `Select.jsx`, and `Textarea.jsx`.
+  - Added `width`/`height` attributes alongside `loading="lazy"` in `ProductImage.jsx`, `useMemo` cleanup in `CartPage.jsx`, and `min-h-[40px]` tap targets on filter tabs.
+  - Lazy-loaded all `/admin/*` routes via `React.lazy` + `<Suspense>` in `App.jsx` so `npm run build` passes with zero chunk-size warnings.
+  - Added `client/vercel.json` (SPA rewrite) and `client/README.md`.
 
 ## CURRENT STATE
-- All frontend parts F0 through F8 are complete and passing (`npm run build`, `npm run lint`, and `npm test`).
+- All frontend parts F0 through F9 are complete and passing (`npm run build`, `npm run lint`, and `npm test`).
 
 ## LOCKED - DO NOT CHANGE
 - API shapes in `docs/API_ACTUAL.md` (wins over `docs/API_CONTRACT.md` if they differ).

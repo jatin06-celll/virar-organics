@@ -1,6 +1,9 @@
 import { cn } from '../../utils/cn.js';
 
 export function FormField({ label, htmlFor, error, hint, required, className, children }) {
+  const errorId = htmlFor ? `${htmlFor}-error` : undefined;
+  const hintId = htmlFor ? `${htmlFor}-hint` : undefined;
+
   return (
     <div className={cn('space-y-1.5', className)}>
       {label && (
@@ -11,11 +14,13 @@ export function FormField({ label, htmlFor, error, hint, required, className, ch
       )}
       {children}
       {error ? (
-        <p className="text-xs font-medium text-red-600" role="alert">
+        <p id={errorId} className="text-xs font-medium text-red-600" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-slate-500">{hint}</p>
+        <p id={hintId} className="text-xs text-slate-500">
+          {hint}
+        </p>
       ) : null}
     </div>
   );

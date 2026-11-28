@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, ShoppingBag, Trash2 } from 'lucide-react';
@@ -32,8 +32,10 @@ export function CartPage() {
     staleTime: 0,
   });
 
-  const fetchedProducts = productsQuery.data?.items || [];
-  const productById = new Map(fetchedProducts.map((p) => [p.id, p]));
+  const productById = useMemo(
+    () => new Map((productsQuery.data?.items || []).map((p) => [p.id, p])),
+    [productsQuery.data]
+  );
 
   // Auto-reduce cart quantities that exceed live stock when stock > 0.
   useEffect(() => {

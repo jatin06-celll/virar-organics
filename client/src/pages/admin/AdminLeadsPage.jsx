@@ -267,7 +267,7 @@ export function AdminLeadsPage() {
                   setPage(1);
                 }}
                 className={cn(
-                  'min-h-[36px] rounded-lg px-3 text-sm font-medium transition-colors',
+                  'min-h-[40px] rounded-lg px-3 text-sm font-medium transition-colors',
                   active
                     ? 'bg-primary-600 text-white'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'

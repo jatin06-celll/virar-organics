@@ -1,16 +1,11 @@
-import { useEffect } from 'react';
+import { useRef } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn.js';
+import { useFocusTrap } from '../../hooks/useFocusTrap.js';
 
 export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg' }) {
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose?.();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  const panelRef = useRef(null);
+  useFocusTrap(open, panelRef, onClose);
 
   if (!open) return null;
 
@@ -23,8 +18,10 @@ export function Modal({ open, onClose, title, children, maxWidth = 'max-w-lg' })
       onClick={onClose}
     >
       <div
+        ref={panelRef}
+        tabIndex={-1}
         className={cn(
-          'w-full rounded-xl border border-borderWarm bg-white p-5 shadow-xl',
+          'max-h-[90vh] w-full overflow-y-auto rounded-xl border border-borderWarm bg-white p-5 shadow-xl focus:outline-none',
           maxWidth
         )}
         onClick={(e) => e.stopPropagation()}

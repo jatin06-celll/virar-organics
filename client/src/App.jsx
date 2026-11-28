@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'react-hot-toast';
@@ -5,8 +6,8 @@ import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { CartProvider } from './context/CartContext.jsx';
 import { ProtectedRoute } from './components/ProtectedRoute.jsx';
+import { Spinner } from './components/ui/Spinner.jsx';
 import { StoreLayout } from './layouts/StoreLayout.jsx';
-import { AdminLayout } from './layouts/AdminLayout.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { ProductDetailPage } from './pages/ProductDetailPage.jsx';
 import { CartPage } from './pages/CartPage.jsx';
@@ -19,11 +20,33 @@ import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { StyleguidePage } from './pages/StyleguidePage.jsx';
-import { AdminDashboardPage } from './pages/admin/AdminDashboardPage.jsx';
-import { AdminProductsPage } from './pages/admin/AdminProductsPage.jsx';
-import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage.jsx';
-import { AdminOrdersPage } from './pages/admin/AdminOrdersPage.jsx';
-import { AdminLeadsPage } from './pages/admin/AdminLeadsPage.jsx';
+
+const AdminLayout = lazy(() =>
+  import('./layouts/AdminLayout.jsx').then((m) => ({ default: m.AdminLayout }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('./pages/admin/AdminDashboardPage.jsx').then((m) => ({ default: m.AdminDashboardPage }))
+);
+const AdminProductsPage = lazy(() =>
+  import('./pages/admin/AdminProductsPage.jsx').then((m) => ({ default: m.AdminProductsPage }))
+);
+const AdminCategoriesPage = lazy(() =>
+  import('./pages/admin/AdminCategoriesPage.jsx').then((m) => ({ default: m.AdminCategoriesPage }))
+);
+const AdminOrdersPage = lazy(() =>
+  import('./pages/admin/AdminOrdersPage.jsx').then((m) => ({ default: m.AdminOrdersPage }))
+);
+const AdminLeadsPage = lazy(() =>
+  import('./pages/admin/AdminLeadsPage.jsx').then((m) => ({ default: m.AdminLeadsPage }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="flex min-h-[50vh] items-center justify-center" aria-label="Loading page">
+      <Spinner size="lg" />
+    </div>
+  );
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -89,7 +112,9 @@ export function App() {
                   path="/admin"
                   element={
                     <ProtectedRoute roles={['ADMIN', 'SALES']}>
-                      <AdminLayout />
+                      <Suspense fallback={<RouteFallback />}>
+                        <AdminLayout />
+                      </Suspense>
                     </ProtectedRoute>
                   }
                 >
