@@ -262,6 +262,22 @@ npm --prefix client run build
 
 ---
 
+## Assumptions
+- Admin and Sales are staff accounts. They cannot place orders from the store. Anyone who signs up on the website is a Customer.
+- I store product prices in paise to avoid decimal errors.
+- "Today" and "this month" (dashboard and follow-ups) use Indian time (IST).
+- For Cash on Delivery orders, the admin marks the order as Paid after receiving the payment.
+- For online payments, the order is marked as Paid only after Stripe confirms the payment through its webhook.
+- If an online order is not paid within 30 minutes, it expires and the reserved stock is added back.
+- If an admin cancels an already-paid online order, I mark it as Refund Needed. The admin then manually processes the refund through Stripe.
+- When a product is deleted, I hide it instead of permanently removing it, because old orders may still contain that product.
+- Product images can be uploaded from the device or added as a link.
+- I used Stripe for online payments instead of Razorpay because Razorpay required business details for account setup.
+- I store the login token in the browser's localStorage.
+- Since I used free hosting plans, the server may sleep when it is not used. Because of this, the first request can sometimes take longer.
+
+---
+
 ## Additional Documentation
 - [docs/API_CONTRACT.md](docs/API_CONTRACT.md) — Target v1 API contract
 - [docs/API_ACTUAL.md](docs/API_ACTUAL.md) — Audited API specification exported from `/server`
