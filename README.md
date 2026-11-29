@@ -199,7 +199,9 @@ Copy the printed `whsec_...` secret into `STRIPE_WEBHOOK_SECRET` in `server/.env
 | --- | --- | --- |
 | `ADMIN` | `admin@virarorganics.test` | `Admin@12345` |
 | `SALES` | `sales@virarorganics.test` | `Sales@12345` |
-| `CUSTOMER` | `user2@gmail.com` | `12345678` |
+| `CUSTOMER` | `customer@virarorganics.test` | `Customer@12345` |
+
+> **Note:** Anyone can sign up as a normal `CUSTOMER` on `/register`, but you **cannot sign up (register)** as an `ADMIN` or `SALES` user — public registration always assigns the `CUSTOMER` role. Use the seeded `ADMIN` and `SALES` accounts above to log in and test the Admin Console and Sales CRM.
 
 ---
 
