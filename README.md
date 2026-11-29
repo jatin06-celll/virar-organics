@@ -66,6 +66,78 @@ virar-organics/
 
 ---
 
+## Database Tables (PostgreSQL via Prisma)
+
+| Table | Purpose | Key Columns |
+| --- | --- | --- |
+| `User` | Customer, Sales, and Admin accounts | `id`, `name`, `email` (unique), `passwordHash`, `role`, `isActive` |
+| `Category` | Product categories | `id`, `name` (unique) |
+| `Product` | Storefront catalog items & live inventory | `id`, `name`, `pricePaise`, `imageUrl`, `stock`, `isActive`, `categoryId` |
+| `Order` | Customer COD & Stripe orders | `id`, `userId`, `status`, `paymentMethod`, `totalPaise`, `idempotencyKey`, `stripeSessionId`, `stripePaymentIntentId`, `paidAt`, `expiresAt`, `stockReturned`, `refundRequired` |
+| `OrderItem` | Snapshot of purchased items & prices at order time | `id`, `orderId`, `productId`, `name`, `pricePaise`, `qty` |
+| `ProcessedWebhookEvent` | Deduplication ledger for Stripe webhooks | `id`, `eventId` (unique), `processedAt` |
+| `Lead` | Bulk order enquiries & CRM follow-ups | `id`, `name`, `phone`, `email`, `productId`, `quantity`, `status`, `followUpDate` |
+| `LeadNote` | Human & system activity timeline on leads | `id`, `leadId`, `authorId`, `text`, `isSystem`, `createdAt` |
+
+---
+
+## Problem 1 – Two customers try to buy the last product at the same time
+
+**Problem:**
+
+Suppose only 1 product is left in stock, and 2 customers try to buy it at the same time. Both customers may see that the product is available and place an order. This can result in selling the same product twice.
+
+**Solution:**
+
+To solve this, I made sure that the stock is checked and updated together. When a customer places an order, the system checks whether the required quantity is available and reduces the stock at the same time.
+
+If the stock is available, the order is placed successfully. If another customer has already bought the last product, the second customer's order is rejected with an out-of-stock message.
+
+I also tested this by sending 10 requests at the same time for the last 1 product. Only 1 request was successful, and the other 9 received an out-of-stock message. This helped me make sure that the stock does not become negative.
+
+**Test Results (`npm --prefix server run test:concurrency`):**
+
+| Scenario | Expected | Actual | Result |
+| --- | --- | --- | --- |
+| `10 buyers vs stock 1` | `1x201, 9x409, stock=0` | `1x201, 9x409, stock=0` | **PASS** |
+| `10 buyers vs stock 5` | `5x201, 5x409, stock=0` | `5x201, 5x409, stock=0` | **PASS** |
+| `20 opposite carts [A,B]/[B,A]` | `20x201, 0x500, A=30, B=30` | `20x201, 0x500, A=30, B=30` | **PASS** |
+
+## Problem 2 – Payment is completed, but the customer closes the browser
+
+**Problem:**
+
+Sometimes a customer pays for an order through Stripe but closes the browser before reaching the order success page. In this situation, the order may still show as Pending even though the payment was successful.
+
+Also, Stripe may send the same payment confirmation more than once.
+
+**Solution:**
+
+To solve this, I used Stripe webhooks. When the payment is successful, Stripe sends a message directly to my backend. My backend receives this message and updates the order status to Paid, even if the customer has closed the browser.
+
+I also added a check to make sure the same payment confirmation is not processed twice. Before updating the order, the system checks whether the order is still Pending.
+
+If the order is already Paid, it does not update it again. This helps keep the payment and order details correct.
+
+If the customer stays on the success page, the website also checks the order status every 3 seconds until the payment is confirmed.
+
+**Test Results (`node --test tests/b6.test.js`):**
+
+| Test Case | Outcome | Result |
+| --- | --- | --- |
+| Create `ONLINE` order + Stripe session | Returns `checkout.url`, saves `stripeSessionId` | **PASS** |
+| Stripe session creation fails (`502`) | Cancels order, returns stock, returns `502` | **PASS** |
+| Invalid signature / tampered body | Rejects with `400` (`express.raw` Buffer verified) | **PASS** |
+| `checkout.session.completed` + 3x duplicate `event.id` + new `event.id` | Marks `PAID` once; duplicates return `duplicate` / `already_processed` | **PASS** |
+| Amount mismatch on webhook | Keeps `PENDING`, sets `refundRequired = true` | **PASS** |
+| DB error mid-webhook | Rolls back `ProcessedWebhookEvent` so Stripe retry succeeds | **PASS** |
+| Late payment after order cancelled/expired | Re-reserves stock if available, else sets `refundRequired = true` | **PASS** |
+| Unknown `stripeSessionId` | Safely ignored with `200` | **PASS** |
+| Expiry job + `POST /orders/:id/pay` | Cancels expired unpaid orders; returns `409 ORDER_EXPIRED` when expired | **PASS** |
+| Local `scripts/simulate-webhook.js` | End-to-end signed webhook replay passes | **PASS** |
+
+---
+
 ## Engineering Guarantees
 
 - **Integer Paise Money:** All monetary fields (`pricePaise`, `totalPaise`, `revenueThisMonthPaise`) are stored and transmitted as integer paise (`₹120.50 = 12050`) to eliminate floating-point rounding bugs; totals are always computed server-side from DB prices.
@@ -127,7 +199,7 @@ Copy the printed `whsec_...` secret into `STRIPE_WEBHOOK_SECRET` in `server/.env
 | --- | --- | --- |
 | `ADMIN` | `admin@virarorganics.test` | `Admin@12345` |
 | `SALES` | `sales@virarorganics.test` | `Sales@12345` |
-| `CUSTOMER` | `customer@virarorganics.test` | `Customer@12345` |
+| `CUSTOMER` | `user2@gmail.com` | `12345678` |
 
 ---
 
